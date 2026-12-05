@@ -155,7 +155,7 @@ document.addEventListener('keydown', e => {
 // 2) Вставьте ключ ниже вместо ВСТАВЬТЕ_КЛЮЧ. Ключ публичный, прятать его не нужно.
 DK.mail = { accessKey: '9682cdac-a63d-4cd9-83ac-05b1e9899244', endpoint: 'https://api.web3forms.com/submit' };
 DK.sendMail = async function (subject, fields) {
-    if (!DK.mail.accessKey || DK.mail.accessKey.indexOf('9682cdac-a63d-4cd9-83ac-05b1e9899244') === 0) return { ok: false, error: 'Отправка почты ещё не настроена' };
+  if (!DK.mail.accessKey || DK.mail.accessKey.indexOf('ВСТАВЬТЕ') === 0) return { ok: false, error: 'Отправка почты ещё не настроена' };
   try {
     const r = await fetch(DK.mail.endpoint, {
       method: 'POST',
