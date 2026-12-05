@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Редкинский Дом культуры «Химик» — афиша, новости, кружки и фотогалерея.">
+    <title>Фотогалерея - ДК Химик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background-color: #f4f4f4; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        .container { max-width: 1600px; width: 100%; margin: 0 auto; background-color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .top-nav { background-color: #3e0000; color: white; display: flex; justify-content: center; padding: 15px 20px; gap: clamp(15px, 3vw, 40px); position: sticky; top: 0; z-index: 100; flex-wrap: wrap; }
+        .top-nav a { color: white; text-decoration: none; font-size: clamp(14px, 1.2vw, 18px); text-transform: lowercase; cursor: pointer; white-space: nowrap; }
+        .top-nav a:hover { opacity: 0.8; text-decoration: underline; }
+        .active-link { text-decoration: underline; font-weight: bold; }
+        .header-main { display: flex; align-items: center; justify-content: space-between; padding: 15px clamp(15px, 3vw, 40px); border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 15px; }
+        .logo { cursor: pointer; }
+        .logo img { height: clamp(40px, 5vw, 60px); width: auto; }
+        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
+        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background: #f9f9f9; outline: none; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
+        .socials-menu { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .social-icon { width: clamp(35px, 3vw, 45px); height: clamp(35px, 3vw, 45px); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .social-icon svg { width: 24px; height: 24px; fill: white; }
+        .vk-bg { background-color: #0077FF; }
+        .ok-bg { background-color: #4d08ee; }
+        .menu-btn { font-weight: bold; cursor: pointer; padding: 8px 15px; border-radius: 5px; }
+        section { padding: clamp(30px, 5vw, 60px) clamp(15px, 3vw, 40px); }
+        .section-title { font-family: 'Times New Roman', serif; font-size: clamp(24px, 2.5vw, 36px); color: #3e0000; margin-bottom: 30px; font-style: italic; text-align: center; }
+
+        .filters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+        .filter-btn { padding: 8px 20px; border: 2px solid #3e0000; background: white; color: #3e0000; border-radius: 25px; cursor: pointer; font-weight: bold; transition: all 0.3s; font-size: 14px; }
+        .filter-btn:hover, .filter-btn.active { background: #3e0000; color: white; }
+ 
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; background: #ddd; aspect-ratio: 1; }
+        .gallery-item:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-item .overlay-info { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); color: white; padding: 15px 10px 10px; font-size: 14px; font-weight: bold; opacity: 0; transition: opacity 0.3s; }
+        .gallery-item:hover .overlay-info { opacity: 1; }
+        .gallery-item .delete-btn { position: absolute; top: 10px; right: 10px; background: rgba(220,53,69,0.9); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; display: none; align-items: center; justify-content: center; }
+        .gallery-item.user-photo .delete-btn { display: flex; }
+        .gallery-item:hover .delete-btn { display: flex; }
+        
+   
+        .upload-section { text-align: center; margin-bottom: 30px; }
+        .upload-btn { display: inline-block; background: #3e0000; color: white; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-weight: bold; border: none; font-size: 16px; transition: background 0.3s; }
+        .upload-btn:hover { background: #5a0000; }
+        
+        footer { background-color: #3e0000; color: white; text-align: center; padding: 25px; margin-top: auto; }
+        
+   
+        .lightbox { display: none; position: fixed; z-index: 3000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 85vh; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; background: none; border: none; }
+        .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 24px; }
+        .lightbox-nav.prev { left: 20px; }
+        .lightbox-nav.next { right: 20px; }
+        .lightbox-counter { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: white; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px; }
+        .lightbox-caption { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: white; background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 20px; font-size: 16px; }
+        
+        .empty-state { text-align: center; padding: 60px 20px; color: #888; font-size: 18px; }
+        
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 3000; top: 0; left: 0; background: #3e0000; overflow-x: hidden; transition: 0.5s; padding-top: 60px; }
+        .sidebar a { padding: 10px 10px 10px 30px; text-decoration: none; font-size: 22px; color: #f1f1f1; display: block; }
+        .sidebar .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2500; }
+            /* улучшения */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .menu-btn:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+        .past-badge { color: #888; font-weight: normal; font-size: 0.85em; }
+        .empty-note { text-align: center; color: #666; padding: 20px; width: 100%; }
+        /* Стили для выпадающего списка результатов */
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .search-dropdown.active { display: block; }
+        .search-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover { background-color: #f9f9f9; }
+        .search-item-title { font-weight: bold; color: #3e0000; font-size: 15px; margin-bottom: 4px; }
+        .search-item-desc { font-size: 13px; color: #666; line-height: 1.4; }
+        .search-empty { padding: 20px; text-align: center; color: #999; font-size: 14px; }
+        .logo:hover { transform: scale(1.05); } .logo { transition: transform 0.2s; }
+        .search-bar input:focus { border-color: #3e0000; box-shadow: 0 0 8px rgba(62,0,0,0.2); background: #fff; }
+        .clear-search { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; cursor: pointer; font-size: 24px; display: none; line-height: 1; font-weight: bold; z-index: 2; }
+        .clear-search:hover { color: #3e0000; }
+        .social-icon img { width: 80%; height: 80%; object-fit: cover; }
+        .social-icon:hover { transform: scale(1.1); } .menu-btn:hover { background-color: #f0f0f0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav class="top-nav">
+        <a href="index.html">Главная</a>
+        <a href="afisha.html">Афиша</a>
+        <a href="news.html">Новости</a>
+        <a href="gallery.html" class="active-link">Фотогалерея</a>
+        <a href="o.html">Отзывы</a>
+        <a href="index.html#appeals">Обращения</a>
+        <a href="index.html#contacts">Контакты</a>
+    </nav>
+
+    <header class="header-main">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="dk.webp" alt="Герб" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px; font-weight:bold; color:#3e0000;\'>ДК ХИМИК</span>'">
+        </div>
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="siteSearch" placeholder="Поиск фото..." autocomplete="off">
+            <span class="clear-search" id="clearSearchBtn" title="Очистить поиск">×</span>
+            <!-- Контейнер для выпадающего списка -->
+            <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+        <div class="socials-menu">
+            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener" class="social-icon">
+                <img src="vk.png" alt="VK">
+            </a>
+            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1" target="_blank" rel="noopener" class="social-icon">
+                <img src="max.png" alt="Max">
+            </a>
+            <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="section-title">Фотогалерея</h2>
+        
+        <div class="upload-section">
+            <button class="upload-btn" onclick="uploadPhoto()"> Загрузить своё фото</button>
+        </div>
+        
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all" onclick="filterGallery('all', this)">Все</button>
+            <button class="filter-btn" data-filter="events" onclick="filterGallery('events', this)">Мероприятия</button>
+            <button class="filter-btn" data-filter="clubs" onclick="filterGallery('clubs', this)">Кружки</button>
+            <button class="filter-btn" data-filter="user" onclick="filterGallery('user', this)">Мои фото</button>
+        </div>
+        
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <footer>&copy; 2026 МБУ «Редкинский Дом культуры «Химик».</footer>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">×</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <button class="lightbox-nav prev" onclick="lightboxNav(-1)">‹</button>
+    <img id="lightboxImg" src="">
+    <button class="lightbox-nav next" onclick="lightboxNav(1)">›</button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<div id="mySidebar" class="sidebar"><a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a><a href="index.html">Главная</a><a href="afisha.html">Афиша</a><a href="news.html">Новости</a></div>
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<script src="common.js"></script>
+<script>
+
+const allPhotos = [
+
+    { category: 'events', title: 'День России', url: '6d.jpg' },
+    { category: 'events', title: 'День России', url: 'den-flaga-redkino-2016-16.jpg' },
+    { category: 'events', title: 'День России', url: '8.webp' },
+    { category: 'events', title: 'Цирк «Звезды манежа»', url: '5d.jpg' },
+    { category: 'events', title: 'Цирк «Звезды манежа»', url: 'i (12).webp' },
+    { category: 'events', title: 'Вкусный марафон', url: '1d.webp' },
+    { category: 'events', title: 'Вкусный марафон', url: '4.webp' },
+    { category: 'events', title: 'День поселка 2026', url: '4d.jpg' },
+    { category: 'events', title: 'День поселка 2026', url: 'i (13).webp' },  
+
+    { category: 'clubs', title: 'Студия «Радуга»', url: 'i.webp' },
+    { category: 'clubs', title: 'Ансамбль «Эдельвейс»', url: 'i (1).webp' },
+    { category: 'clubs', title: 'Ансамбль «Эдельвейс»', url: 'XXL_height.webp' },
+    { category: 'clubs', title: 'Театральная студия', url: 'i (14).webp' },
+    { category: 'clubs', title: 'Кружок валяния', url: 'i (2).webp' },
+    { category: 'clubs', title: 'Робототехника', url: 'i (4).webp' },
+    { category: 'clubs', title: 'Художественная студия', url: 'i (7).webp' },
+    { category: 'clubs', title: 'Кружок гитары', url: 'i (9).webp' },
+    { category: 'clubs', title: 'Фортепиано', url: 'i (10).webp' }
+];
+
+function loadUserPhotos() {
+    const events = JSON.parse(localStorage.getItem('userPhotos') || '{}');
+    const clubs = JSON.parse(localStorage.getItem('userPhotosClubs') || '{}');
+    const user = [];
+    for (const id in events) events[id].forEach(url => user.push({ category: 'user', title: 'Моё фото (мероприятие)', url, key: id, src: 'events' }));
+    for (const id in clubs) clubs[id].forEach(url => user.push({ category: 'user', title: 'Моё фото (кружок)', url, key: id, src: 'clubs' }));
+    return user;
+}
+
+function deleteUserPhotoAt(i) { const p = filteredPhotos[i]; if (p) deleteUserPhoto(p.src, p.key, p.url); }
+function deleteUserPhoto(src, key, url) {
+    if (!confirm('Удалить это фото?')) return;
+    const storageKey = src === 'events' ? 'userPhotos' : 'userPhotosClubs';
+    const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    if (data[key]) {
+        data[key] = data[key].filter(u => u !== url);
+        localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+    renderGallery(currentFilter);
+}
+
+let currentFilter = 'all';
+let filteredPhotos = [];
+let lightboxIndex = 0;
+
+function renderGallery(filter) {
+    currentFilter = filter;
+    const userPhotos = loadUserPhotos();
+    let photos = [...allPhotos];
+    
+    if (filter === 'user') photos = userPhotos;
+    else if (filter !== 'all') photos = photos.filter(p => p.category === filter);
+    
+    filteredPhotos = photos;
+    const grid = document.getElementById('galleryGrid');
+    
+    if (photos.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Нет фотографий в этой категории</div>';
+        return;
+    }
+    
+    grid.innerHTML = photos.map((p, idx) => `
+        <div class="gallery-item ${p.category === 'user' ? 'user-photo' : ''}" onclick="openLightbox(${idx})">
+            <img src="${esc(p.url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.closest('.gallery-item').style.display='none'">
+            <div class="overlay-info">${esc(p.title)}</div>
+            ${p.category === 'user' ? `<button class="delete-btn" onclick="event.stopPropagation(); deleteUserPhotoAt(${idx})">×</button>` : ''}
+        </div>
+    `).join('');
+}
+
+function filterGallery(filter, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGallery(filter);
+}
+
+function uploadPhoto() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = function(ev) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { alert('Максимум 2 МБ'); return; }
+        
+        const category = prompt('Категория: 1 — Мероприятия, 2 — Кружки', '1');
+        const src = category === '2' ? 'clubs' : 'events';
+        const storageKey = src === 'events' ? 'userPhotos' : 'userPhotosClubs';
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            const key = 'uploaded_' + Date.now();
+            if (!data[key]) data[key] = [];
+            data[key].push(e.target.result);
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(data));
+                renderGallery(currentFilter);
+                alert('Фото загружено!');
+            } catch(err) {
+                alert('Не удалось сохранить. Хранилище переполнено.');
+            }
+        };
+        reader.readAsDataURL(file);
+    };
+    input.click();
+}
+
+
+function openLightbox(idx) {
+    lightboxIndex = idx;
+    updateLightbox();
+    document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+function lightboxNav(dir) {
+    lightboxIndex = (lightboxIndex + dir + filteredPhotos.length) % filteredPhotos.length;
+    updateLightbox();
+}
+function updateLightbox() {
+    const p = filteredPhotos[lightboxIndex];
+    document.getElementById('lightboxImg').src = p.url;
+    document.getElementById('lightboxCaption').textContent = p.title;
+    document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${filteredPhotos.length}`;
+}
+document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('lightbox').classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lightboxNav(-1);
+    if (e.key === 'ArrowRight') lightboxNav(1);
+});
+
+function openNav() { document.getElementById('mySidebar').style.width = '250px'; document.getElementById('myOverlay').style.display = 'block'; }
+function closeNav() { document.getElementById('mySidebar').style.width = '0'; document.getElementById('myOverlay').style.display = 'none'; }
+
+renderGallery('all');
+
+// ============================================================
+// ПОИСК ПО ФОТОГАЛЕРЕЕ
+// ============================================================
+const catLabel = p => p.category === 'events' ? 'Мероприятие' : p.category === 'clubs' ? 'Кружок' : 'Моё фото';
+const searchInput = document.getElementById('siteSearch');
+const clearBtn = document.getElementById('clearSearchBtn');
+const dropdown = document.getElementById('searchDropdown');
+
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        clearBtn.style.display = query ? 'block' : 'none';
+        
+        if (!query) {
+            dropdown.classList.remove('active');
+            filterGallery('all', document.querySelector('.filter-btn.active'));
+            return;
+        }
+        
+        const userPhotos = loadUserPhotos();
+        const all = [...allPhotos, ...userPhotos];
+        const results = all.filter(p => (p.title + ' ' + catLabel(p)).toLowerCase().includes(query));
+        
+        if (results.length === 0) {
+            dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
+        } else {
+            dropdown.innerHTML = results.slice(0, 10).map((p, i) => `
+                <div class="search-item" data-url="${esc(p.url)}" onclick="scrollToPhoto(this.dataset.url)">
+                    <div class="search-item-title">${esc(p.title)}</div>
+                    <div class="search-item-desc">${catLabel(p)}</div>
+                </div>
+            `).join('');
+        }
+        dropdown.classList.add('active');
+    });
+    
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { const first = dropdown.querySelector('.search-item'); if (first) first.click(); }
+    });
+
+    clearBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        dropdown.classList.remove('active');
+        filterGallery('all', document.querySelector('[data-filter="all"]'));
+    });
+    
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-bar')) dropdown.classList.remove('active');
+    });
+}
+
+function scrollToPhoto(url) {
+    dropdown.classList.remove('active');
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    filterGallery('all', document.querySelector('[data-filter="all"]'));
+    setTimeout(() => {
+        const items = document.querySelectorAll('.gallery-item img');
+        for (const img of items) {
+            if (img.src.includes(url) || img.getAttribute('src') === url) {
+                const item = img.closest('.gallery-item');
+                item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                item.style.boxShadow = '0 0 0 3px #3e0000';
+                setTimeout(() => item.style.boxShadow = '', 2000);
+                break;
+            }
+        }
+    }, 100);
+}
+</script>
+</body>
+</html>

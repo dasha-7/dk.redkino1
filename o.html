@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Редкинский Дом культуры «Химик» — афиша, новости, кружки и фотогалерея.">
+    <title>Отзывы - ДК Химик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background: #f4f4f4; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        .container { max-width: 1600px; width: 100%; margin: 0 auto; background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .top-nav { background: #3e0000; color: white; display: flex; justify-content: center; padding: 15px 20px; gap: clamp(15px, 3vw, 40px); position: sticky; top: 0; z-index: 100; flex-wrap: wrap; }
+        .top-nav a { color: white; text-decoration: none; font-size: clamp(14px, 1.2vw, 18px); text-transform: lowercase; cursor: pointer; white-space: nowrap; }
+        .top-nav a:hover { opacity: 0.8; text-decoration: underline; }
+        .active-link { text-decoration: underline; font-weight: bold; }
+        .header-main { display: flex; align-items: center; justify-content: space-between; padding: 15px clamp(15px, 3vw, 40px); border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 15px; }
+        .logo { cursor: pointer; transition: transform 0.2s; }
+        .logo:hover { transform: scale(1.05); }
+        .logo img { height: clamp(40px, 5vw, 60px); width: auto; }
+        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
+        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background: #f9f9f9; outline: none; font-size: clamp(14px, 1.1vw, 16px); }
+        .search-bar input:focus { border-color: #3e0000; box-shadow: 0 0 8px rgba(62,0,0,0.2); background: #fff; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
+        .clear-search { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; cursor: pointer; font-size: 24px; display: none; line-height: 1; font-weight: bold; z-index: 2; }
+        .clear-search:hover { color: #3e0000; }
+        .search-dropdown { position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: #fff; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); z-index: 200; display: none; max-height: 300px; overflow-y: auto; }
+        .search-dropdown.active { display: block; }
+        .search-item { padding: 12px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover { background: #f9f9f9; }
+        .search-item-title { font-weight: bold; color: #3e0000; font-size: 15px; margin-bottom: 4px; }
+        .search-item-desc { font-size: 13px; color: #666; }
+        .search-empty { padding: 20px; text-align: center; color: #999; }
+        .socials-menu { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .social-icon { width: clamp(35px, 3vw, 45px); height: clamp(35px, 3vw, 45px); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; transition: transform 0.2s; }
+        .social-icon:hover { transform: scale(1.1); }
+        .social-icon img { width: 80%; height: 80%; object-fit: cover; }
+        .menu-btn { font-weight: bold; cursor: pointer; padding: 8px 15px; border-radius: 5px; }
+        .menu-btn:hover { background: #f0f0f0; }
+        
+        section { padding: clamp(30px, 5vw, 60px) clamp(15px, 3vw, 40px); scroll-margin-top: 100px; }
+        .section-title { font-family: 'Times New Roman', serif; font-size: clamp(24px, 2.5vw, 36px); color: #3e0000; margin-bottom: 30px; font-style: italic; text-align: center; }
+        
+        /* Форма отзыва */
+        .review-form { background: rgba(62, 0, 0, 0.05); border: 1px solid rgba(62, 0, 0, 0.1); border-radius: 15px; padding: 30px; max-width: 900px; margin: 0 auto 40px; }
+        .review-form h2 { color: #3e0000; margin-bottom: 20px; font-family: 'Times New Roman', serif; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: bold; color: #3e0000; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; font-family: inherit; outline: none; }
+        .form-group input:focus, .form-group textarea:focus { border-color: #3e0000; box-shadow: 0 0 0 2px rgba(62,0,0,0.1); }
+        .form-group textarea { min-height: 120px; resize: vertical; }
+        
+        /* Звёзды */
+        .stars-wrapper { display: flex; align-items: center; gap: 6px; }
+        .star { font-size: 2rem; cursor: pointer; color: #ccc; transition: color 0.2s, transform 0.2s; user-select: none; }
+        .star.active, .star:hover { color: #f39c12; transform: scale(1.1); }
+        .rating-text { margin-left: 12px; color: #666; }
+        
+        .btn-submit { width: 100%; padding: 14px; background: #3e0000; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-submit:hover { background: #5a0000; }
+        
+        /* Список отзывов */
+        .reviews-header { display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto 20px; }
+        .reviews-count { background: rgba(62,0,0,0.1); color: #3e0000; padding: 6px 16px; border-radius: 20px; font-weight: bold; }
+        
+        .review-card { max-width: 900px; margin: 0 auto 18px; background: #f9f9f9; border: 1px solid #eee; border-radius: 12px; padding: 20px; position: relative; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .review-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .review-user { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; color: white; flex-shrink: 0; }
+        .user-name { font-weight: 600; color: #333; }
+        .review-date { font-size: 0.85rem; color: #888; }
+        .review-stars { color: #f39c12; margin: 5px 0; }
+        .review-text { line-height: 1.6; color: #333; word-wrap: break-word; }
+        .btn-delete { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #c0392b; font-size: 1.2rem; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+        .review-card:hover .btn-delete { opacity: 1; }
+        
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; max-width: 900px; margin: 0 auto; }
+        
+        footer { background: #3e0000; color: white; text-align: center; padding: 25px; margin-top: auto; }
+        
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 3000; top: 0; left: 0; background: #3e0000; overflow-x: hidden; transition: 0.5s; padding-top: 60px; }
+        .sidebar a { padding: 10px 10px 10px 30px; text-decoration: none; font-size: 22px; color: #f1f1f1; display: block; }
+        .sidebar .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2500; }
+            /* улучшения */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .menu-btn:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+        .past-badge { color: #888; font-weight: normal; font-size: 0.85em; }
+        .empty-note { text-align: center; color: #666; padding: 20px; width: 100%; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav class="top-nav">
+        <a href="index.html">Главная</a>
+        <a href="afisha.html">Афиша</a>
+        <a href="news.html">Новости</a>
+        <a href="gallery.html">Фотогалерея</a>
+        <a href="o.html" class="active-link">Отзывы</a>
+        <a href="index.html#appeals">Обращения</a>
+        <a href="index.html#contacts">Контакты</a>
+    </nav>
+    <header class="header-main">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="dk.webp" alt="Герб" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px; font-weight:bold; color:#3e0000;\'>ДК ХИМИК</span>'">
+        </div>
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="siteSearch" placeholder="Поиск отзывов..." autocomplete="off">
+            <span class="clear-search" id="clearSearchBtn">×</span>
+            <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+        <div class="socials-menu">
+            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener" class="social-icon"><img src="vk.png" alt="VK"></a>
+            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1" target="_blank" rel="noopener" class="social-icon"><img src="max.png" alt="Max"></a>
+            <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="section-title">Отзывы</h2>
+        
+        <div class="review-form">
+            <h2>Оставить отзыв</h2>
+            <div class="form-group">
+                <label>Ваше имя</label>
+                <input type="text" id="userName" placeholder="Введите ваше имя...">
+            </div>
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" id="reviewDate">
+            </div>
+            <div class="form-group">
+                <label>Оценка</label>
+                <div class="stars-wrapper">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                    <span class="rating-text" id="ratingText">Выберите оценку</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Ваш отзыв</label>
+                <textarea id="reviewText" placeholder="Расскажите о ваших впечатлениях..."></textarea>
+            </div>
+            <button class="btn-submit" onclick="submitReview()">Отправить отзыв</button>
+        </div>
+        
+        <div class="reviews-header">
+            <h2 style="color: #3e0000; font-family: 'Times New Roman', serif;">Все отзывы</h2>
+            <span class="reviews-count" id="reviewsCount">0 отзывов</span>
+        </div>
+        <div id="reviewsList"></div>
+    </section>
+
+    <footer>&copy; 2026 МБУ «Редкинский Дом культуры «Химик».</footer>
+</div>
+
+<div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+    <a href="index.html">Главная</a>
+    <a href="afisha.html">Афиша</a>
+    <a href="news.html">Новости</a>
+    <a href="gallery.html">Фотогалерея</a>
+</div>
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<script src="common.js"></script>
+<script>
+// ============================================================
+// ПОИСК ПО ОТЗЫВАМ
+// ============================================================
+const searchInput = document.getElementById('siteSearch');
+const clearBtn = document.getElementById('clearSearchBtn');
+const dropdown = document.getElementById('searchDropdown');
+
+searchInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase().trim();
+    clearBtn.style.display = query ? 'block' : 'none';
+    
+    if (!query) {
+        dropdown.classList.remove('active');
+        renderReviews();
+        return;
+    }
+    
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const results = reviews.filter(r => 
+        r.name.toLowerCase().includes(query) || 
+        r.text.toLowerCase().includes(query)
+    );
+    
+    if (results.length === 0) {
+        dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
+    } else {
+        dropdown.innerHTML = results.map(r => `
+            <div class="search-item" onclick="scrollToReview(${r.id})">
+                <div class="search-item-title">${esc(r.name)}</div>
+                <div class="search-item-desc">${esc(r.text.substring(0, 80))}${r.text.length > 80 ? '...' : ''}</div>
+            </div>
+        `).join('');
+    }
+    dropdown.classList.add('active');
+});
+
+clearBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    dropdown.classList.remove('active');
+    renderReviews();
+    searchInput.focus();
+});
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-bar')) dropdown.classList.remove('active');
+});
+
+function scrollToReview(id) {
+    dropdown.classList.remove('active');
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    const card = document.querySelector(`.review-card[data-id="${id}"]`);
+    if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.boxShadow = '0 0 0 3px #3e0000';
+        setTimeout(() => card.style.boxShadow = '', 2000);
+    }
+}
+
+// ============================================================
+// ОТЗЫВЫ
+// ============================================================
+let selectedRating = 0;
+const ratingLabels = ['', 'Ужасно', 'Плохо', 'Нормально', 'Хорошо', 'Отлично'];
+
+document.querySelectorAll('.star').forEach(star => {
+    star.addEventListener('click', function() {
+        selectedRating = parseInt(this.dataset.value);
+        updateStars(selectedRating);
+    });
+    star.addEventListener('mouseenter', function() {
+        highlightStars(parseInt(this.dataset.value));
+    });
+});
+document.querySelector('.stars-wrapper').addEventListener('mouseleave', () => updateStars(selectedRating));
+
+function highlightStars(count) {
+    document.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.toggle('active', i < count);
+    });
+}
+function updateStars(count) {
+    highlightStars(count);
+    document.getElementById('ratingText').textContent = count > 0 ? ratingLabels[count] : 'Выберите оценку';
+}
+
+function submitReview() {
+    const name = document.getElementById('userName').value.trim();
+    const date = document.getElementById('reviewDate').value;
+    const text = document.getElementById('reviewText').value.trim();
+    
+    if (!name || !text) {
+        alert('Заполните имя и текст отзыва!');
+        return;
+    }
+    
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    reviews.unshift({
+        id: Date.now(),
+        name, date,
+        rating: selectedRating,
+        text
+    });
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+    
+    document.getElementById('userName').value = '';
+    document.getElementById('reviewText').value = '';
+    document.getElementById('reviewDate').valueAsDate = new Date();
+    selectedRating = 0;
+    updateStars(0);
+    
+    renderReviews();
+    alert('Спасибо за отзыв!');
+}
+
+function deleteReview(id) {
+    if (!confirm('Удалить отзыв?')) return;
+    let reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    reviews = reviews.filter(r => r.id !== id);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+    renderReviews();
+}
+
+const avatarColors = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#34495e'];
+function getColor(name) {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return avatarColors[Math.abs(hash) % avatarColors.length];
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'Дата не указана';
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const d = new Date(dateStr + 'T00:00:00');
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function renderReviews() {
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const list = document.getElementById('reviewsList');
+    const count = reviews.length;
+    
+    const m10 = count % 10, m100 = count % 100;
+    const word = (m10 === 1 && m100 !== 11) ? 'отзыв' : (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) ? 'отзыва' : 'отзывов';
+    document.getElementById('reviewsCount').textContent = `${count} ${word}`;
+    
+    if (count === 0) {
+        list.innerHTML = '<div class="empty-state"><p>Пока нет отзывов. Будьте первым!</p></div>';
+        return;
+    }
+    
+    list.innerHTML = reviews.map(r => `
+        <div class="review-card" data-id="${r.id}">
+            <button class="btn-delete" onclick="deleteReview(${r.id})" title="Удалить">✕</button>
+            <div class="review-card-header">
+                <div class="review-user">
+                    <div class="user-avatar" style="background: ${getColor(r.name)}">${esc(r.name.charAt(0).toUpperCase())}</div>
+                    <div>
+                        <div class="user-name">${escapeHTML(r.name)}</div>
+                        <div class="review-date">${formatDate(r.date)}</div>
+                    </div>
+                </div>
+            </div>
+            ${r.rating ? `<div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>` : ''}
+            <div class="review-text">${escapeHTML(r.text)}</div>
+        </div>
+    `).join('');
+}
+
+document.getElementById('reviewDate').valueAsDate = new Date();
+renderReviews();
+
+function openNav() { document.getElementById('mySidebar').style.width = '250px'; document.getElementById('myOverlay').style.display = 'block'; }
+function closeNav() { document.getElementById('mySidebar').style.width = '0'; document.getElementById('myOverlay').style.display = 'none'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Редкинский Дом культуры «Химик» — афиша, новости, кружки и фотогалерея.">
+    <title>Афиша - ДК Химик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background-color: #f4f4f4; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        .container { max-width: 1600px; width: 100%; margin: 0 auto; background-color: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.1); min-height: 100vh; display: flex; flex-direction: column; }
+        .top-nav { background-color: #3e0000; color: white; display: flex; justify-content: center; padding: 15px 20px; gap: clamp(15px, 3vw, 40px); position: sticky; top: 0; z-index: 100; flex-wrap: wrap; }
+        .top-nav a { color: white; text-decoration: none; font-size: clamp(14px, 1.2vw, 18px); text-transform: lowercase; cursor: pointer; white-space: nowrap; }
+        .top-nav a:hover { opacity: 0.8; text-decoration: underline; }
+        .active-link { text-decoration: underline; font-weight: bold; }
+        .header-main { display: flex; align-items: center; justify-content: space-between; padding: 15px clamp(15px, 3vw, 40px); border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 15px; }
+        .logo { cursor: pointer; }
+        .logo img { height: clamp(40px, 5vw, 60px); width: auto; }
+        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
+        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background: #f9f9f9; outline: none; font-size: 16px; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
+        .socials-menu { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .social-icon { width: clamp(35px, 3vw, 45px); height: clamp(35px, 3vw, 45px); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .social-icon svg { width: 24px; height: 24px; fill: white; }
+        .vk-bg { background-color: #0077FF; }
+        .ok-bg { background-color: #5108ee; }
+        .menu-btn { font-weight: bold; cursor: pointer; padding: 8px 15px; border-radius: 5px; }
+        section { padding: clamp(30px, 5vw, 60px) clamp(15px, 3vw, 40px); }
+        .section-title { font-family: 'Times New Roman', serif; font-size: clamp(24px, 2.5vw, 36px); color: #3e0000; margin-bottom: 30px; font-style: italic; text-align: center; }
+        .cards-container { display: flex; justify-content: center; gap: clamp(15px, 2vw, 25px); flex-wrap: wrap; }
+        
+        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
+        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background-color: #f9f9f9; outline: none; font-size: clamp(14px, 1.1vw, 16px); transition: all 0.3s; }
+        .search-bar input:focus { border-color: #3e0000; box-shadow: 0 0 8px rgba(62,0,0,0.2); background: #fff; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
+        .clear-search { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; cursor: pointer; font-size: 24px; display: none; line-height: 1; font-weight: bold; z-index: 2; }
+        .clear-search:hover { color: #3e0000; }
+        
+        /* Стили для выпадающего списка результатов */
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .search-dropdown.active { display: block; }
+        .search-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover { background-color: #f9f9f9; }
+        .search-item-title { font-weight: bold; color: #3e0000; font-size: 15px; margin-bottom: 4px; }
+        .search-item-desc { font-size: 13px; color: #666; line-height: 1.4; }
+        .search-empty { padding: 20px; text-align: center; color: #999; font-size: 14px; }
+
+        .card { width: clamp(220px, 22vw, 280px); background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .card-slider { position: relative; width: 100%; height: 280px; overflow: hidden; background: #ddd; cursor: pointer; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+        .slide.active { opacity: 1; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        .slider-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.85); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; color: #3e0000; display: flex; align-items: center; justify-content: center; z-index: 5; opacity: 0; font-weight: bold; }
+        .card:hover .slider-btn { opacity: 1; }
+        .slider-btn.prev { left: 10px; }
+        .slider-btn.next { right: 10px; }
+        .slider-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 5; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; border: none; padding: 0; }
+        .dot.active { background: #fff; width: 20px; border-radius: 4px; }
+        .add-photo-btn { position: absolute; top: 10px; right: 10px; background: rgba(62,0,0,0.85); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; z-index: 5; opacity: 0; display: flex; align-items: center; justify-content: center; }
+        .card:hover .add-photo-btn { opacity: 1; }
+        .card-text { padding: 15px; background: #fff; font-weight: bold; color: #333; text-align: center; min-height: 60px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #eee; cursor: pointer; }
+        
+        footer { background-color: #3e0000; color: white; text-align: center; padding: 25px; margin-top: auto; }
+        
+        .lightbox { display: none; position: fixed; z-index: 3000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 85vh; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; cursor: pointer; background: none; border: none; }
+        .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 24px; }
+        .lightbox-nav.prev { left: 20px; }
+        .lightbox-nav.next { right: 20px; }
+        .lightbox-counter { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: white; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px; }
+        
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); overflow: auto; }
+        .modal-content { background: #fefefe; margin: 5% auto; border-radius: 10px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; position: relative; }
+        .close { position: absolute; right: 20px; top: 10px; font-size: 28px; cursor: pointer; color: #aaa; z-index: 10; }
+        .modal-header { padding: 20px; border-bottom: 1px solid #eee; background: #f9f9f9; }
+        .modal-body { padding: 20px; line-height: 1.6; }
+        .price-info { background: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 15px 0; text-align: center; }
+        .price { font-size: 24px; font-weight: bold; color: #3e0000; }
+        .btn-buy { display: inline-block; background-color: #3e0000; color: white; padding: 12px 25px; border-radius: 5px; margin-top: 20px; font-weight: bold; border: none; cursor: pointer; }
+        
+        .sidebar { height: 100%; width: 0; position: fixed; z-index: 3000; top: 0; left: 0; background: #3e0000; overflow-x: hidden; transition: 0.5s; padding-top: 60px; }
+        .sidebar a { padding: 10px 10px 10px 30px; text-decoration: none; font-size: 22px; color: #f1f1f1; display: block; }
+        .sidebar .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2500; }
+        
+        @media (max-width: 768px) {
+            .card-slider { height: 240px; }
+            .slider-btn, .add-photo-btn { opacity: 1; }
+        }
+            /* улучшения */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .menu-btn:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+        .past-badge { color: #888; font-weight: normal; font-size: 0.85em; }
+        .empty-note { text-align: center; color: #666; padding: 20px; width: 100%; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav class="top-nav">
+        <a href="index.html">Главная</a>
+        <a href="afisha.html" class="active-link">Афиша</a>
+        <a href="news.html">Новости</a>
+        <a href="gallery.html">Фотогалерея</a>
+        <a href="o.html">Отзывы</a>
+        <a href="index.html#appeals">Обращения</a>
+        <a href="index.html#contacts">Контакты</a>
+    </nav>
+
+     <header class="header-main">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="dk.webp" alt="Герб" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px; font-weight:bold; color:#3e0000;\'>ДК ХИМИК</span>'">
+        </div>
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="siteSearch" placeholder="Поиск мероприятий..." autocomplete="off">
+            <span class="clear-search" id="clearSearchBtn" title="Очистить поиск">×</span>
+            <!-- Контейнер для выпадающего списка -->
+            <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+        <div class="socials-menu">
+            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener" class="social-icon">
+                <img src="vk.png" alt="VK">
+            </a>
+            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1" target="_blank" rel="noopener" class="social-icon">
+                <img src="max.png" alt="Max">
+            </a>
+            <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="section-title">Полная афиша мероприятий</h2>
+        <div class="cards-container" id="afishaCards"></div>
+    </section>
+
+    <footer>&copy; 2026 МБУ «Редкинский Дом культуры «Химик».</footer>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">×</button>
+    <button class="lightbox-nav prev" onclick="lightboxNav(-1)">‹</button>
+    <img id="lightboxImg" src="">
+    <button class="lightbox-nav next" onclick="lightboxNav(1)">›</button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">×</span>
+        <div class="modal-header"><h2 id="modalTitle"></h2></div>
+        <div class="modal-body">
+            <span id="modalDate" style="color: #3e0000; font-weight: bold; display:block; margin-bottom:10px;"></span>
+            <p id="modalDesc"></p>
+            <div class="price-info"><span>Стоимость: </span><span class="price" id="ticketPrice">0 ₽</span></div>
+            <button class="btn-buy">Купить билет</button>
+        </div>
+    </div>
+</div>
+
+<div id="mySidebar" class="sidebar"><a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a><a href="index.html">Главная</a><a href="news.html">Новости</a><a href="gallery.html">Фотогалерея</a></div>
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<script src="common.js"></script>
+<script>
+
+// Дефолтные мероприятия (используются если в админке ничего не добавлено)
+const defaultEvents = DK.defaultEvents;
+
+// Загружаем из админки или используем дефолтные
+const adminEvents = DK.load('adminEvents', null);
+const eventsData = adminEvents && Object.keys(adminEvents).length > 0 ? adminEvents : defaultEvents;
+function loadUserPhotos() { return JSON.parse(localStorage.getItem('userPhotos') || '{}'); }
+function saveUserPhotos(d) { try { localStorage.setItem('userPhotos', JSON.stringify(d)); } catch(e) { alert('Хранилище переполнено'); } }
+function getAllPhotos(id) { return [...(eventsData[id]?.photos || []), ...(loadUserPhotos()[id] || [])]; }
+
+const currentSlides = {};
+function renderCards() {
+    const container = document.getElementById('afishaCards');
+    let html = '';
+    for (const id of DK.sortedIds(eventsData)) {
+        const ev = eventsData[id];
+        const photos = getAllPhotos(id);
+        html += `<div class="card" data-id="${esc(id)}">
+            <div class="card-slider" data-event-id="${id}">
+                ${photos.map((p, idx) => `<div class="slide ${idx === 0 ? 'active' : ''}" data-index="${idx}"><img src="${esc(p)}" loading="lazy" alt="${esc(ev.title)}"></div>`).join('')}
+                <button class="slider-btn prev" onclick="slideChange(event, '${id}', -1)">‹</button>
+                <button class="slider-btn next" onclick="slideChange(event, '${id}', 1)">›</button>
+                <div class="slider-dots">${photos.map((_, idx) => `<button class="dot ${idx === 0 ? 'active' : ''}" onclick="slideTo(event, '${id}', ${idx})"></button>`).join('')}</div>
+                <button class="add-photo-btn" onclick="addPhoto(event, '${id}')" title="Добавить фото">+</button>
+            </div>
+            <div class="card-text" onclick="openModalById('${id}')">${esc(ev.title)}${DK.isPast(ev) ? ' <span class="past-badge">· завершено</span>' : ''}</div>
+        </div>`;
+    }
+    container.innerHTML = html;
+}
+
+function slideChange(e, id, dir) {
+    e.stopPropagation();
+    const photos = getAllPhotos(id);
+    if (!currentSlides[id]) currentSlides[id] = 0;
+    currentSlides[id] = (currentSlides[id] + dir + photos.length) % photos.length;
+    updateSlider(id);
+}
+function slideTo(e, id, idx) { e.stopPropagation(); currentSlides[id] = idx; updateSlider(id); }
+function updateSlider(id) {
+    const slider = document.querySelector(`.card-slider[data-event-id="${id}"]`);
+    if (!slider) return;
+    const idx = currentSlides[id] || 0;
+    slider.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === idx));
+    slider.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+}
+
+document.addEventListener('click', function(e) {
+    const slide = e.target.closest('.slide');
+    if (slide && !e.target.closest('.slider-btn') && !e.target.closest('.add-photo-btn') && !e.target.closest('.dot')) {
+        const slider = slide.closest('.card-slider');
+        const id = slider.dataset.eventId;
+        openLightbox(getAllPhotos(id), parseInt(slide.dataset.index));
+    }
+});
+
+function addPhoto(e, id) {
+    e.stopPropagation();
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = function(ev) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { alert('Максимум 2 МБ'); return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const up = loadUserPhotos();
+            if (!up[id]) up[id] = [];
+            up[id].push(e.target.result);
+            saveUserPhotos(up);
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    };
+    input.click();
+}
+
+let lightboxPhotos = [], lightboxIndex = 0;
+function openLightbox(photos, idx) { lightboxPhotos = photos; lightboxIndex = idx; updateLightbox(); document.getElementById('lightbox').classList.add('active'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+function lightboxNav(dir) { lightboxIndex = (lightboxIndex + dir + lightboxPhotos.length) % lightboxPhotos.length; updateLightbox(); }
+function updateLightbox() {
+    document.getElementById('lightboxImg').src = lightboxPhotos[lightboxIndex];
+    document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+}
+document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('lightbox').classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lightboxNav(-1);
+    if (e.key === 'ArrowRight') lightboxNav(1);
+});
+
+function openModalById(id) {
+    const d = eventsData[id];
+    document.getElementById('modalTitle').textContent = d.title;
+    document.getElementById('modalDate').textContent = d.date;
+    document.getElementById('modalDesc').textContent = d.desc;
+    document.getElementById('ticketPrice').textContent = d.price === 0 ? 'Бесплатно' : d.price + ' ₽';
+    document.getElementById('eventModal').style.display = 'block';
+}
+function closeModal() { document.getElementById('eventModal').style.display = 'none'; }
+window.onclick = function(e) {
+    if (e.target.id === 'eventModal') closeModal();
+    if (e.target.id === 'lightbox') closeLightbox();
+};
+
+function openNav() { document.getElementById('mySidebar').style.width = '250px'; document.getElementById('myOverlay').style.display = 'block'; }
+function closeNav() { document.getElementById('mySidebar').style.width = '0'; document.getElementById('myOverlay').style.display = 'none'; }
+
+const searchInput = document.getElementById('siteSearch');
+const clearBtn = document.getElementById('clearSearchBtn');
+const dropdown = document.getElementById('searchDropdown');
+
+if (searchInput) {
+    // Функция обновления выпадающего списка
+    function updateDropdown(query) {
+        if (!query) {
+            dropdown.classList.remove('active');
+            dropdown.innerHTML = '';
+            return;
+        }
+
+        const results = [];
+        for (const id in eventsData) {
+            const ev = eventsData[id];
+            const titleLower = ev.title.toLowerCase();
+            const descLower = ev.desc.toLowerCase();
+            
+            if (titleLower.includes(query) || descLower.includes(query)) {
+                results.push({ id, title: ev.title, desc: ev.desc });
+            }
+        }
+
+        if (results.length === 0) {
+            dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
+        } else {
+            dropdown.innerHTML = results.map(item => `
+                <div class="search-item" data-target-id="${item.id}">
+                    <div class="search-item-title">${esc(item.title)}</div>
+                    <div class="search-item-desc">${esc(item.desc.substring(0, 60))}${item.desc.length > 60 ? '...' : ''}</div>
+                </div>
+            `).join('');
+        }
+        dropdown.classList.add('active');
+    }
+
+    // Слушатель ввода
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        if (clearBtn) clearBtn.style.display = query ? 'block' : 'none';
+        updateDropdown(query);
+    });
+
+    // Обработка клика по элементу списка
+    dropdown.addEventListener('click', function(e) {
+        const item = e.target.closest('.search-item');
+        if (!item) return;
+
+        const targetId = item.getAttribute('data-target-id');
+        const targetCard = document.querySelector(`.card[data-id="${targetId}"]`);
+        
+        if (targetCard) {
+            // Убираем подсветку со всех карточек
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('highlighted'));
+            
+            // Подсвечиваем нужную и скроллим к ней
+            targetCard.classList.add('highlighted');
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Убираем подсветку через 2 секунды
+            setTimeout(() => targetCard.classList.remove('highlighted'), 2000);
+        }
+
+        // Очищаем поиск и закрываем список
+        searchInput.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+        dropdown.classList.remove('active');
+        dropdown.innerHTML = '';
+    });
+
+    // Очистка поиска
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            if (clearBtn) clearBtn.style.display = 'none';
+            dropdown.classList.remove('active');
+            dropdown.innerHTML = '';
+            searchInput.focus();
+        });
+    }
+
+    // Закрытие списка при клике вне его
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-bar')) {
+            dropdown.classList.remove('active');
+        }
+    });
+}
+renderCards();
+</script>
+</body>
+</html>

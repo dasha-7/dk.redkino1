@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Редкинский Дом культуры «Химик» — афиша, новости, кружки и фотогалерея.">
+    <title>Админ-панель - ДК Химик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background: #f4f4f4; color: #333; min-height: 100vh; }
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .admin-header { background: #3e0000; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .admin-header h1 { font-size: 24px; }
+        .admin-header a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 5px; }
+        .admin-header a:hover { background: rgba(255,255,255,0.3); }
+        
+        /* Форма входа */
+        .login-box { max-width: 400px; margin: 100px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+        .login-box h2 { color: #3e0000; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 15px; font-size: 16px; }
+        .login-box button { width: 100%; padding: 12px; background: #3e0000; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .login-box button:hover { background: #5a0000; }
+        .login-error { color: #c0392b; margin-top: 10px; display: none; }
+        
+        /* Вкладки */
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; background: white; border: 2px solid #3e0000; color: #3e0000; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .tab.active { background: #3e0000; color: white; }
+        
+        .panel { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; display: none; }
+        .panel.active { display: block; }
+        .panel h2 { color: #3e0000; margin-bottom: 20px; }
+        
+        /* Форма добавления */
+        .add-form { background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee; }
+        .add-form h3 { color: #3e0000; margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; font-family: inherit; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-primary { background: #3e0000; color: white; }
+        .btn-primary:hover { background: #5a0000; }
+        .btn-secondary { background: #ccc; color: #333; }
+        .btn-danger { background: #c0392b; color: white; }
+        .btn-danger:hover { background: #e74c3c; }
+        
+        /* Список элементов */
+        .items-list { display: grid; gap: 15px; }
+        .item-card { background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee; display: flex; gap: 15px; align-items: center; }
+        .item-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 5px; }
+        .item-info { flex: 1; }
+        .item-info h4 { color: #3e0000; margin-bottom: 5px; }
+        .item-info p { font-size: 13px; color: #666; margin-bottom: 3px; }
+        .item-actions { display: flex; gap: 8px; }
+        
+        .empty { text-align: center; padding: 40px; color: #999; }
+        
+        /* Фото-список */
+        .photos-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .photo-thumb { position: relative; width: 80px; height: 80px; }
+        .photo-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+        .photo-remove { position: absolute; top: -5px; right: -5px; background: #c0392b; color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; }
+        
+        .hint { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 5px; margin-bottom: 20px; font-size: 14px; }
+        
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .item-card { flex-direction: column; align-items: flex-start; }
+        }
+            /* улучшения */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .menu-btn:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+        .past-badge { color: #888; font-weight: normal; font-size: 0.85em; }
+        .empty-note { text-align: center; color: #666; padding: 20px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="loginScreen" class="login-box">
+    <h2>🔒 Панель администратора</h2>
+    <p style="margin-bottom: 20px; color: #666;">Введите пароль для входа</p>
+    <input type="password" id="adminPassword" placeholder="Пароль" onkeypress="if(event.key==='Enter')login()">
+    <button onclick="login()">Войти</button>
+    <div class="login-error" id="loginError">Неверный пароль</div>
+    </div>
+
+<!-- АДМИН-ПАНЕЛЬ -->
+<div id="adminPanel" style="display: none;">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>⚙️ Панель администратора</h1>
+            <div>
+                <a href="index.html">На сайт</a>
+                <a href="#" onclick="logout()" style="margin-left: 5px;">Выйти</a>
+            </div>
+        </div>
+        
+        <div class="hint">
+            💡 <b>Важно:</b> Данные сохраняются в браузере (localStorage). Для переноса между устройствами используйте кнопки «Экспорт» и «Импорт».
+            <div style="margin-top: 10px;">
+                <button class="btn btn-secondary" onclick="exportData()">📥 Экспорт данных</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 Импорт данных</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                <button class="btn btn-danger" onclick="resetAll()" style="margin-left: 5px;">🗑 Сбросить всё</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('events', this)">📅 Мероприятия</div>
+            <div class="tab" onclick="switchTab('clubs', this)">🎨 Кружки</div>
+            <div class="tab" onclick="switchTab('news', this)">📰 Новости</div>
+        </div>
+        
+        <!-- МЕРОПРИЯТИЯ -->
+        <div class="panel active" id="panel-events">
+            <h2>Управление мероприятиями</h2>
+            <div class="add-form">
+                <h3 id="eventFormTitle">Добавить мероприятие</h3>
+                <input type="hidden" id="editEventId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Название *</label>
+                        <input type="text" id="eventTitle" placeholder="Например: День России">
+                    </div>
+                    <div class="form-group">
+                        <label>Дата и время *</label>
+                        <input type="datetime-local" id="eventDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Описание *</label>
+                    <textarea id="eventDesc" placeholder="Описание мероприятия..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Цена (0 = бесплатно)</label>
+                        <input type="number" id="eventPrice" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Фото (можно несколько)</label>
+                        <input type="file" id="eventPhotos" accept="image/*" multiple onchange="handlePhotos(event, 'event')">
+                    </div>
+                </div>
+                <div class="photos-list" id="eventPhotosList"></div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="saveEvent()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="cancelEventEdit()">Отмена</button>
+                </div>
+            </div>
+            <div class="items-list" id="eventsList"></div>
+        </div>
+        
+        <!-- КРУЖКИ -->
+        <div class="panel" id="panel-clubs">
+            <h2>Управление кружками</h2>
+            <div class="add-form">
+                <h3 id="clubFormTitle">Добавить кружок</h3>
+                <input type="hidden" id="editClubId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Название *</label>
+                        <input type="text" id="clubTitle" placeholder="Например: Студия «Радуга»">
+                    </div>
+                    <div class="form-group">
+                        <label>Руководитель *</label>
+                        <input type="text" id="clubManager" placeholder="ФИО руководителя">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Расписание (через запятую)</label>
+                    <input type="text" id="clubSchedule" placeholder="Пн 18:00, Ср 18:00">
+                </div>
+                <div class="form-group">
+                    <label>Фото (можно несколько)</label>
+                    <input type="file" id="clubPhotos" accept="image/*" multiple onchange="handlePhotos(event, 'club')">
+                </div>
+                <div class="photos-list" id="clubPhotosList"></div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="saveClub()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="cancelClubEdit()">Отмена</button>
+                </div>
+            </div>
+            <div class="items-list" id="clubsList"></div>
+        </div>
+        
+        <!-- НОВОСТИ -->
+        <div class="panel" id="panel-news">
+            <h2>Управление новостями</h2>
+            <div class="add-form">
+                <h3 id="newsFormTitle">Добавить новость</h3>
+                <input type="hidden" id="editNewsId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Заголовок *</label>
+                        <input type="text" id="newsTitle" placeholder="Заголовок новости">
+                    </div>
+                    <div class="form-group">
+                        <label>Дата *</label>
+                        <input type="date" id="newsDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Текст новости *</label>
+                    <textarea id="newsText" placeholder="Текст новости..."></textarea>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="saveNews()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="cancelNewsEdit()">Отмена</button>
+                </div>
+            </div>
+            <div class="items-list" id="newsList"></div>
+        </div>
+    </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+// ============================================================
+// АВТОРИЗАЦИЯ
+// ============================================================
+// Хэш пароля (SHA-256). Сменить: в консоли браузера выполнить
+//   crypto.subtle.digest('SHA-256', new TextEncoder().encode('НОВЫЙ_ПАРОЛЬ')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
+// и вставить результат ниже. Внимание: проверка на стороне браузера — защита от случайного входа, а не от взлома.
+const ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+async function sha256(s) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function login() {
+    const err = document.getElementById('loginError');
+    try {
+        if (await sha256(document.getElementById('adminPassword').value) === ADMIN_HASH) {
+            sessionStorage.setItem('adminAuth', 'true');
+            showAdminPanel();
+        } else { err.textContent = 'Неверный пароль'; err.style.display = 'block'; }
+    } catch (e) { err.textContent = 'Откройте сайт через https или localhost'; err.style.display = 'block'; }
+}
+
+function logout() {
+    sessionStorage.removeItem('adminAuth');
+    location.reload();
+}
+
+function showAdminPanel() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    renderEvents();
+    renderClubs();
+    renderNews();
+}
+
+// Проверка авторизации при загрузке
+if (sessionStorage.getItem('adminAuth') === 'true') {
+    showAdminPanel();
+}
+
+// ============================================================
+// ВКЛАДКИ
+// ============================================================
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ============================================================
+// РАБОТА С ДАННЫМИ
+// ============================================================
+function seed(key, data) {
+    if (!confirm('Загрузить текущие данные сайта в админку для редактирования?')) return;
+    setData(key, data); renderEvents(); renderClubs(); renderNews();
+}
+function getData(key, defaultData) {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : defaultData;
+}
+function setData(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+    } catch(e) {
+        alert('Ошибка сохранения: ' + e.message);
+        return false;
+    }
+}
+
+// ============================================================
+// МЕРОПРИЯТИЯ
+// ============================================================
+let tempEventPhotos = [];
+
+function renderEvents() {
+    const events = getData('adminEvents', {});
+    const list = document.getElementById('eventsList');
+    const ids = Object.keys(events);
+    
+    if (ids.length === 0) {
+        list.innerHTML = '<div class="empty">Нет мероприятий. Добавьте первое или <button class="btn btn-secondary" onclick="seed(\'adminEvents\', DK.defaultEvents)">загрузите текущие с сайта</button></div>';
+        return;
+    }
+    
+    list.innerHTML = ids.map(id => {
+        const ev = events[id];
+        const firstPhoto = ev.photos && ev.photos.length ? ev.photos[0] : '';
+        return `
+            <div class="item-card">
+                ${firstPhoto ? `<img src="${esc(firstPhoto)}" alt="">` : '<div style="width:80px;height:80px;background:#ddd;border-radius:5px;"></div>'}
+                <div class="item-info">
+                    <h4>${esc(ev.title)}</h4>
+                    <p>📅 ${esc(ev.date)}</p>
+                    <p>💰 ${ev.price === 0 ? 'Бесплатно' : ev.price + ' ₽'}</p>
+                    <p>📷 Фото: ${ev.photos ? ev.photos.length : 0}</p>
+                </div>
+                <div class="item-actions">
+                    <button class="btn btn-primary" onclick="editEvent('${id}')">✏️</button>
+                    <button class="btn btn-danger" onclick="deleteEvent('${id}')">🗑</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function handlePhotos(event, type) {
+    const files = Array.from(event.target.files);
+    const listId = type === 'event' ? 'eventPhotosList' : 'clubPhotosList';
+    const listArr = type === 'event' ? tempEventPhotos : tempClubPhotos;
+    
+    files.forEach(file => {
+        if (file.size > 2 * 1024 * 1024) {
+            alert(`Файл ${file.name} слишком большой (макс. 2 МБ)`);
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            listArr.push(e.target.result);
+            renderPhotosList(listId, listArr, type);
+        };
+        reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+}
+
+function renderPhotosList(listId, arr, type) {
+    const list = document.getElementById(listId);
+    list.innerHTML = arr.map((p, i) => `
+        <div class="photo-thumb">
+            <img src="${esc(p)}" alt="">
+            <button class="photo-remove" onclick="removePhoto('${type}', ${i})">×</button>
+        </div>
+    `).join('');
+}
+
+function removePhoto(type, idx) {
+    if (type === 'event') {
+        tempEventPhotos.splice(idx, 1);
+        renderPhotosList('eventPhotosList', tempEventPhotos, 'event');
+    } else {
+        tempClubPhotos.splice(idx, 1);
+        renderPhotosList('clubPhotosList', tempClubPhotos, 'club');
+    }
+}
+
+function saveEvent() {
+    const title = document.getElementById('eventTitle').value.trim();
+    const date = document.getElementById('eventDate').value.trim();
+    const desc = document.getElementById('eventDesc').value.trim();
+    const price = parseInt(document.getElementById('eventPrice').value) || 0;
+    const editId = document.getElementById('editEventId').value;
+    
+    if (!title || !date || !desc) {
+        alert('Заполните все обязательные поля!');
+        return;
+    }
+    
+    const events = getData('adminEvents', {});
+    const id = editId || ('ev_' + Date.now());
+    
+    events[id] = {
+        title, date: DK.fmtDateTime(date), iso: date, desc, price,
+        photos: [...tempEventPhotos]
+    };
+    
+    if (setData('adminEvents', events)) {
+        alert(editId ? 'Мероприятие обновлено!' : 'Мероприятие добавлено!');
+        cancelEventEdit();
+        renderEvents();
+    }
+}
+
+function editEvent(id) {
+    const events = getData('adminEvents', {});
+    const ev = events[id];
+    if (!ev) return;
+    
+    document.getElementById('editEventId').value = id;
+    document.getElementById('eventTitle').value = ev.title;
+    document.getElementById('eventDate').value = ev.iso || '';
+    document.getElementById('eventDesc').value = ev.desc;
+    document.getElementById('eventPrice').value = ev.price;
+    document.getElementById('eventFormTitle').textContent = 'Редактирование: ' + ev.title;
+    
+    tempEventPhotos = [...(ev.photos || [])];
+    renderPhotosList('eventPhotosList', tempEventPhotos, 'event');
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEventEdit() {
+    document.getElementById('editEventId').value = '';
+    document.getElementById('eventTitle').value = '';
+    document.getElementById('eventDate').value = '';
+    document.getElementById('eventDesc').value = '';
+    document.getElementById('eventPrice').value = '0';
+    document.getElementById('eventFormTitle').textContent = 'Добавить мероприятие';
+    tempEventPhotos = [];
+    document.getElementById('eventPhotosList').innerHTML = '';
+}
+
+function deleteEvent(id) {
+    if (!confirm('Удалить мероприятие?')) return;
+    const events = getData('adminEvents', {});
+    delete events[id];
+    setData('adminEvents', events);
+    renderEvents();
+}
+
+// ============================================================
+// КРУЖКИ
+// ============================================================
+let tempClubPhotos = [];
+
+function renderClubs() {
+    const clubs = getData('adminClubs', {});
+    const list = document.getElementById('clubsList');
+    const ids = Object.keys(clubs);
+    
+    if (ids.length === 0) {
+        list.innerHTML = '<div class="empty">Нет кружков. Добавьте первый или <button class="btn btn-secondary" onclick="seed(\'adminClubs\', DK.defaultClubs)">загрузите текущие с сайта</button></div>';
+        return;
+    }
+    
+    list.innerHTML = ids.map(id => {
+        const c = clubs[id];
+        const firstPhoto = c.photos && c.photos.length ? c.photos[0] : '';
+        return `
+            <div class="item-card">
+                ${firstPhoto ? `<img src="${esc(firstPhoto)}" alt="">` : '<div style="width:80px;height:80px;background:#ddd;border-radius:5px;"></div>'}
+                <div class="item-info">
+                    <h4>${esc(c.title)}</h4>
+                    <p>👤 ${esc(c.manager)}</p>
+                    <p>🕐 ${c.schedule && c.schedule.length ? esc(c.schedule.join(', ')) : 'не указано'}</p>
+                    <p>📷 Фото: ${c.photos ? c.photos.length : 0}</p>
+                </div>
+                <div class="item-actions">
+                    <button class="btn btn-primary" onclick="editClub('${id}')">✏️</button>
+                    <button class="btn btn-danger" onclick="deleteClub('${id}')">🗑</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function saveClub() {
+    const title = document.getElementById('clubTitle').value.trim();
+    const manager = document.getElementById('clubManager').value.trim();
+    const scheduleStr = document.getElementById('clubSchedule').value.trim();
+    const editId = document.getElementById('editClubId').value;
+    
+    if (!title || !manager) {
+        alert('Заполните название и руководителя!');
+        return;
+    }
+    
+    const schedule = scheduleStr ? scheduleStr.split(',').map(s => s.trim()).filter(s => s) : [];
+    
+    const clubs = getData('adminClubs', {});
+    const id = editId || ('cl_' + Date.now());
+    
+    clubs[id] = {
+        title, manager, schedule,
+        photos: [...tempClubPhotos]
+    };
+    
+    if (setData('adminClubs', clubs)) {
+        alert(editId ? 'Кружок обновлён!' : 'Кружок добавлен!');
+        cancelClubEdit();
+        renderClubs();
+    }
+}
+
+function editClub(id) {
+    const clubs = getData('adminClubs', {});
+    const c = clubs[id];
+    if (!c) return;
+    
+    document.getElementById('editClubId').value = id;
+    document.getElementById('clubTitle').value = c.title;
+    document.getElementById('clubManager').value = c.manager;
+    document.getElementById('clubSchedule').value = (c.schedule || []).join(', ');
+    document.getElementById('clubFormTitle').textContent = 'Редактирование: ' + c.title;
+    
+    tempClubPhotos = [...(c.photos || [])];
+    renderPhotosList('clubPhotosList', tempClubPhotos, 'club');
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelClubEdit() {
+    document.getElementById('editClubId').value = '';
+    document.getElementById('clubTitle').value = '';
+    document.getElementById('clubManager').value = '';
+    document.getElementById('clubSchedule').value = '';
+    document.getElementById('clubFormTitle').textContent = 'Добавить кружок';
+    tempClubPhotos = [];
+    document.getElementById('clubPhotosList').innerHTML = '';
+}
+
+function deleteClub(id) {
+    if (!confirm('Удалить кружок?')) return;
+    const clubs = getData('adminClubs', {});
+    delete clubs[id];
+    setData('adminClubs', clubs);
+    renderClubs();
+}
+
+// ============================================================
+// НОВОСТИ
+// ============================================================
+function renderNews() {
+    const news = getData('adminNews', []);
+    const list = document.getElementById('newsList');
+    
+    if (news.length === 0) {
+        list.innerHTML = '<div class="empty">Нет новостей. Добавьте первую или <button class="btn btn-secondary" onclick="seed(\'adminNews\', DK.defaultNews)">загрузите текущие с сайта</button></div>';
+        return;
+    }
+    
+    list.innerHTML = news.map((n, i) => `
+        <div class="item-card">
+            <div style="width:80px;height:80px;background:#3e0000;color:white;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;">
+                ${new Date(n.date).getDate()}
+            </div>
+            <div class="item-info">
+                <h4>${esc(n.title)}</h4>
+                <p>📅 ${formatDate(n.date)}</p>
+                <p>${esc(n.text.substring(0, 80))}${n.text.length > 80 ? '...' : ''}</p>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-primary" onclick="editNews(${i})">✏️</button>
+                <button class="btn btn-danger" onclick="deleteNews(${i})">🗑</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatDate(dateStr) {
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const d = new Date(dateStr);
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function saveNews() {
+    const title = document.getElementById('newsTitle').value.trim();
+    const date = document.getElementById('newsDate').value;
+    const text = document.getElementById('newsText').value.trim();
+    const editId = document.getElementById('editNewsId').value;
+    
+    if (!title || !date || !text) {
+        alert('Заполните все поля!');
+        return;
+    }
+    
+    const news = getData('adminNews', []);
+    const item = { title, date, text };
+    
+    if (editId !== '') {
+        news[parseInt(editId)] = item;
+    } else {
+        news.unshift(item);
+    }
+    
+    if (setData('adminNews', news)) {
+        alert(editId !== '' ? 'Новость обновлена!' : 'Новость добавлена!');
+        cancelNewsEdit();
+        renderNews();
+    }
+}
+
+function editNews(idx) {
+    const news = getData('adminNews', []);
+    const n = news[idx];
+    if (!n) return;
+    
+    document.getElementById('editNewsId').value = idx;
+    document.getElementById('newsTitle').value = n.title;
+    document.getElementById('newsDate').value = n.date;
+    document.getElementById('newsText').value = n.text;
+    document.getElementById('newsFormTitle').textContent = 'Редактирование новости';
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelNewsEdit() {
+    document.getElementById('editNewsId').value = '';
+    document.getElementById('newsTitle').value = '';
+    document.getElementById('newsDate').value = '';
+    document.getElementById('newsText').value = '';
+    document.getElementById('newsFormTitle').textContent = 'Добавить новость';
+}
+
+function deleteNews(idx) {
+    if (!confirm('Удалить новость?')) return;
+    const news = getData('adminNews', []);
+    news.splice(idx, 1);
+    setData('adminNews', news);
+    renderNews();
+}
+
+// ============================================================
+// ЭКСПОРТ / ИМПОРТ / СБРОС
+// ============================================================
+function exportData() {
+    const data = {
+        events: getData('adminEvents', {}),
+        clubs: getData('adminClubs', {}),
+        news: getData('adminNews', []),
+        exportDate: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'dk-himik-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (typeof data !== 'object' || !data || !(data.events || data.clubs || data.news)) throw new Error('это не резервная копия сайта');
+            if (!confirm('Импортировать данные? Текущие данные будут заменены.')) return;
+            if (data.events) localStorage.setItem('adminEvents', JSON.stringify(data.events));
+            if (data.clubs) localStorage.setItem('adminClubs', JSON.stringify(data.clubs));
+            if (data.news) localStorage.setItem('adminNews', JSON.stringify(data.news));
+            alert('Данные импортированы!');
+            renderEvents();
+            renderClubs();
+            renderNews();
+        } catch(err) {
+            alert('Ошибка чтения файла: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+function resetAll() {
+    if (!confirm('УДАЛИТЬ ВСЕ ДАННЫЕ? Это действие нельзя отменить!')) return;
+    if (!confirm('Вы точно уверены? Все мероприятия, кружки и новости будут удалены!')) return;
+    localStorage.removeItem('adminEvents');
+    localStorage.removeItem('adminClubs');
+    localStorage.removeItem('adminNews');
+    renderEvents();
+    renderClubs();
+    renderNews();
+    alert('Все данные удалены.');
+}
+</script>
+</body>
+</html>

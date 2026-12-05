@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Редкинский Дом культуры «Химик» — афиша, новости, кружки и фотогалерея.">
+    <title>Новости и кружки — ДК Химик</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { min-height: 100vh; display: flex; flex-direction: column; background: #f4f4f4; color: #333; }
+        .container { width: 100%; max-width: 1600px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
+
+        .top-nav {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; flex-wrap: wrap; justify-content: center;
+            gap: clamp(15px, 3vw, 40px); padding: 15px 20px; background: #3e0000;
+        }
+        .top-nav a { color: #fff; text-decoration: none; font-size: clamp(14px, 1.2vw, 18px); text-transform: lowercase; white-space: nowrap; }
+        .top-nav a:hover, .top-nav .active-link { text-decoration: underline; }
+        .active-link { font-weight: bold; }
+
+        .header-main {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 15px; padding: 15px clamp(15px, 3vw, 40px); border-bottom: 1px solid #eee;
+        }
+        .logo { cursor: pointer; }
+        .logo img { width: auto; height: clamp(40px, 5vw, 60px); }
+        .search-bar { position: relative; flex: 1 1 300px; min-width: 220px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); }
+        .search-bar input { width: 100%; padding: 12px 45px; border: 1px solid #ccc; border-radius: 25px; outline: none; background: #f9f9f9; }
+        .search-icon { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: #3e0000; pointer-events: none; }
+        .socials-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
+        .social-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 8px; }
+        .social-icon svg { width: 24px; height: 24px; fill: #fff; }
+        .vk-bg { background: #0077ff; }
+        .ok-bg { background: #6008ee; }
+        .menu-btn { padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        section { padding: clamp(30px, 5vw, 60px) clamp(15px, 3vw, 40px); }
+        .section-title {
+            margin-bottom: 30px; color: #3e0000; font-family: "Times New Roman", serif;
+            font-size: clamp(24px, 2.5vw, 36px); font-style: italic; text-align: center;
+        }
+        .cards-container { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(15px, 2vw, 25px); }
+
+        .card {
+            display: flex; flex-direction: column; width: clamp(240px, 22vw, 290px);
+            overflow: hidden; border-radius: 10px; background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,.1); transition: transform .3s, box-shadow .3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,.2); }
+        .card-slider { position: relative; width: 100%; height: 280px; overflow: hidden; background: #ddd; cursor: pointer; }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+        .slide.active { opacity: 1; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        .slider-btn {
+            position: absolute; top: 50%; z-index: 5; display: flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; transform: translateY(-50%); border: 0; border-radius: 50%;
+            background: rgba(255,255,255,.85); color: #3e0000; font-size: 18px; font-weight: bold; cursor: pointer; opacity: 0;
+        }
+        .card:hover .slider-btn { opacity: 1; }
+        .slider-btn.prev { left: 10px; }
+        .slider-btn.next { right: 10px; }
+        .slider-dots { position: absolute; bottom: 10px; left: 50%; z-index: 5; display: flex; gap: 5px; transform: translateX(-50%); }
+        .dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.6); cursor: pointer; }
+        .dot.active { width: 20px; border-radius: 4px; background: #fff; }
+        .add-photo-btn {
+            position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(62,0,0,.85);
+            color: #fff; font-size: 18px; cursor: pointer; opacity: 0;
+        }
+        .card:hover .add-photo-btn { opacity: 1; }
+        .card-text {
+            display: flex; align-items: center; justify-content: center; min-height: 60px;
+            padding: 15px; border-top: 1px solid #eee; color: #333; font-weight: bold; text-align: center;
+        }
+        .club-info { padding: 0 16px 14px; color: #555; font-size: 14px; line-height: 1.5; }
+        .club-info p { margin: 4px 0; }
+        .club-info ul { padding-left: 20px; }
+        .club-actions { display: flex; gap: 8px; padding: 0 16px 16px; margin-top: auto; }
+        .club-actions button {
+            width: 100%; padding: 10px 12px; border: 0; border-radius: 6px;
+            background: #3e0000; color: #fff; font-weight: bold; cursor: pointer;
+        }
+
+        .news-list { max-width: 1000px; margin: 0 auto; }
+        .news-item { padding-bottom: 20px; margin-bottom: 30px; border-bottom: 1px solid #eee; }
+        .news-date { margin-bottom: 5px; color: #888; font-size: 14px; }
+        .news-title { margin-bottom: 10px; color: #3e0000; font-size: clamp(18px, 1.8vw, 24px); font-weight: bold; }
+        footer { padding: 25px; margin-top: auto; background: #3e0000; color: #fff; text-align: center; }
+
+        .lightbox {
+            position: fixed; inset: 0; z-index: 3000; display: none;
+            align-items: center; justify-content: center; background: rgba(0,0,0,.95);
+        }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 85vh; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; border: 0; background: none; color: #fff; font-size: 40px; cursor: pointer; }
+        .lightbox-nav {
+            position: absolute; top: 50%; width: 50px; height: 50px; transform: translateY(-50%);
+            border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; font-size: 24px; cursor: pointer;
+        }
+        .lightbox-nav.prev { left: 20px; }
+        .lightbox-nav.next { right: 20px; }
+        .lightbox-counter {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            padding: 5px 15px; border-radius: 20px; background: rgba(0,0,0,.5); color: #fff;
+        }
+
+        .sidebar {
+            position: fixed; top: 0; left: 0; z-index: 3000; width: 0; height: 100%;
+            overflow-x: hidden; padding-top: 60px; background: #3e0000; transition: .5s;
+        }
+        .sidebar a { display: block; padding: 10px 10px 10px 30px; color: #f1f1f1; font-size: 22px; text-decoration: none; }
+        .sidebar .closebtn { position: absolute; top: 0; right: 25px; font-size: 36px; }
+        .overlay { position: fixed; inset: 0; z-index: 2500; display: none; background: rgba(0,0,0,.5); }
+
+        .booking-modal {
+            position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center;
+            overflow-y: auto; padding: 20px; background: rgba(0,0,0,.65);
+        }
+        .booking-modal.active { display: flex; }
+        .booking-dialog { position: relative; width: min(560px, 100%); padding: 28px; border-radius: 12px; background: #fff; }
+        .booking-dialog h2 { margin: 0 35px 14px 0; color: #3e0000; }
+        .booking-close { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 30px; cursor: pointer; }
+        .booking-dialog label { display: block; margin: 12px 0 5px; }
+        .booking-dialog input:not([type="checkbox"]), .booking-dialog select {
+            width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px; background: #fff;
+        }
+        .booking-consent { margin: 14px 0; font-size: 14px; }
+        .booking-consent label { display: flex; align-items: flex-start; gap: 8px; }
+        .booking-submit { width: 100%; padding: 12px; border: 0; border-radius: 6px; background: #3e0000; color: #fff; font-weight: bold; cursor: pointer; }
+        .booking-status { min-height: 20px; margin-top: 12px; font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .card-slider { height: 240px; }
+            .slider-btn, .add-photo-btn { opacity: 1; }
+        }
+            /* улучшения */
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .menu-btn:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+        .past-badge { color: #888; font-weight: normal; font-size: 0.85em; }
+        .empty-note { text-align: center; color: #666; padding: 20px; width: 100%; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <nav class="top-nav">
+        <a href="index.html">Главная</a>
+        <a href="afisha.html">Афиша</a>
+        <a href="news.html" class="active-link">Новости</a>
+        <a href="gallery.html">Фотогалерея</a>
+        <a href="o.html">Отзывы</a>
+        <a href="index.html#appeals">Обращения</a>
+        <a href="index.html#contacts">Контакты</a>
+    </nav>
+
+    <header class="header-main">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <img src="dk.webp" alt="Герб"
+                 onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px;font-weight:bold;color:#3e0000;\'>ДК ХИМИК</span>'">
+        </div>
+
+       <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="siteSearch" placeholder="Поиск новостей и кружков..." autocomplete="off">
+    <span class="clear-search" id="clearSearchBtn">×</span>
+    <div class="search-dropdown" id="searchDropdown"></div>
+</div>
+        <div class="socials-menu">
+            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener"
+               class="social-icon vk-bg" aria-label="ВКонтакте">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.07,2H8.93C3.33,2,2,3.33,2,8.93v6.14C2,20.67,3.33,22,8.93,22h6.14c5.6,0,6.93-1.33,6.93-6.93V8.93C22,3.33,20.67,2,15.07,2z"/>
+                </svg>
+            </a>
+            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1"
+               target="_blank" rel="noopener" class="social-icon ok-bg" aria-label="MAX">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,15.5c-2.33,0-4.31-1.46-5.11-3.5h10.22C16.31,14.04,14.33,15.5,12,15.5z"/>
+                </svg>
+            </a>
+            <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="section-title">Наши кружки и студии</h2>
+        <div class="cards-container" id="clubsCards"></div>
+    </section>
+
+    <section style="background-color:#f9f9f9;">
+        <h2 class="section-title">Новости</h2>
+        <div class="news-list" id="newsList"></div>
+    </section>
+
+    <footer>&copy; 2026 МБУ «Редкинский Дом культуры «Химик».</footer>
+</div>
+
+<div class="booking-modal" id="bookingModal" onclick="closeBookingOnBackdrop(event)">
+    <div class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+        <button class="booking-close" type="button" onclick="closeBooking()" aria-label="Закрыть">×</button>
+        <h2 id="bookingTitle">Запись в кружок</h2>
+        <div id="bookingClubInfo"></div>
+
+        <form id="bookingForm">
+            <input type="hidden" name="clubId" id="bookingClubId">
+
+            <label for="bookingSchedule">Выберите день и время занятия</label>
+            <select id="bookingSchedule" name="schedule" required>
+                <option value="">Сначала выберите кружок</option>
+            </select>
+
+            <label for="childName">Имя ребёнка</label>
+            <input id="childName" name="childName" required maxlength="100">
+
+            <label for="childAge">Возраст ребёнка</label>
+            <input id="childAge" name="childAge" type="number" min="1" max="18" required>
+
+            <label for="parentName">Имя родителя или законного представителя</label>
+            <input id="parentName" name="parentName" required maxlength="100">
+
+            <label for="parentPhone">Телефон для связи</label>
+            <input id="parentPhone" name="phone" type="tel" required placeholder="+7 ___ ___-__-__">
+
+            <div class="booking-consent">
+                <label>
+                    <input type="checkbox" name="consent" required>
+                    <span>Согласен(на) на обработку данных для связи по этой заявке.</span>
+                </label>
+            </div>
+
+            <button class="booking-submit" type="submit">Отправить заявку</button>
+            <p class="booking-status" id="bookingStatus" role="status"></p>
+        </form>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Закрыть">×</button>
+    <button class="lightbox-nav prev" onclick="lightboxNav(-1)" aria-label="Предыдущее фото">‹</button>
+    <img id="lightboxImg" src="" alt="Фото кружка">
+    <button class="lightbox-nav next" onclick="lightboxNav(1)" aria-label="Следующее фото">›</button>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+    <a href="index.html">Главная</a>
+    <a href="afisha.html">Афиша</a>
+    <a href="gallery.html">Фотогалерея</a>
+</div>
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<script src="common.js"></script>
+<script>
+const defaultClubs = DK.defaultClubs;
+const adminClubs = DK.load('adminClubs', null);
+const clubsData = adminClubs && Object.keys(adminClubs).length > 0 ? adminClubs : defaultClubs;
+
+const currentSlides = {};
+
+// Для реального приёма заявок настройте серверный обработчик по этому адресу.
+
+function loadUserPhotos() {
+    try {
+        return JSON.parse(localStorage.getItem('userPhotosClubs') || '{}');
+    } catch (error) {
+        return {};
+    }
+}
+
+function saveUserPhotos(data) {
+    try {
+        localStorage.setItem('userPhotosClubs', JSON.stringify(data));
+    } catch (error) {
+        alert('Не удалось сохранить фото: хранилище браузера переполнено.');
+    }
+}
+
+function getAllPhotos(id) {
+    return [...(clubsData[id]?.photos || []), ...(loadUserPhotos()[id] || [])];
+}
+
+function renderCards() {
+    const container = document.getElementById('clubsCards');
+
+    container.innerHTML = Object.entries(clubsData).map(([id, club]) => {
+        const photos = getAllPhotos(id);
+        const scheduleItems = (club.schedule || []).length
+            ? (club.schedule || []).map(item => `<li>${esc(item)}</li>`).join('')
+            : '<li>Расписание уточняется</li>';
+
+        return `
+            <div class="card">
+                <div class="card-slider" data-club-id="${id}">
+                    ${photos.map((photo, index) => `
+                        <div class="slide ${index === 0 ? 'active' : ''}" data-index="${index}">
+                            <img src="${esc(photo)}" alt="${esc(club.title)}" loading="lazy">
+                        </div>
+                    `).join('')}
+
+                    <button class="slider-btn prev"
+                            onclick="slideChange(event, '${id}', -1)"
+                            aria-label="Предыдущее фото">‹</button>
+                    <button class="slider-btn next"
+                            onclick="slideChange(event, '${id}', 1)"
+                            aria-label="Следующее фото">›</button>
+
+                    <div class="slider-dots">
+                        ${photos.map((_, index) => `
+                            <button class="dot ${index === 0 ? 'active' : ''}"
+                                    onclick="slideTo(event, '${id}', ${index})"
+                                    aria-label="Фото ${index + 1}"></button>
+                        `).join('')}
+                    </div>
+
+                    <button class="add-photo-btn"
+                            onclick="addPhoto(event, '${id}')"
+                            title="Добавить фото"
+                            aria-label="Добавить фото">+</button>
+                </div>
+
+                <div class="card-text">${esc(club.title)}</div>
+
+                <div class="club-info">
+                    <p><strong>Руководитель:</strong> ${esc(club.manager)}</p>
+                    <p><strong>Расписание:</strong></p>
+                    <ul>${scheduleItems}</ul>
+                </div>
+
+                <div class="club-actions">
+                    <button class="book-btn" onclick="openBooking('${id}')">Записаться</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function slideChange(event, id, direction) {
+    event.stopPropagation();
+    const photos = getAllPhotos(id);
+    if (!photos.length) return;
+
+    currentSlides[id] = ((currentSlides[id] || 0) + direction + photos.length) % photos.length;
+    updateSlider(id);
+}
+
+function slideTo(event, id, index) {
+    event.stopPropagation();
+    currentSlides[id] = index;
+    updateSlider(id);
+}
+
+function updateSlider(id) {
+    const slider = document.querySelector(`.card-slider[data-club-id="${id}"]`);
+    if (!slider) return;
+
+    const index = currentSlides[id] || 0;
+    slider.querySelectorAll('.slide').forEach((slide, i) => slide.classList.toggle('active', i === index));
+    slider.querySelectorAll('.dot').forEach((dot, i) => dot.classList.toggle('active', i === index));
+}
+
+document.addEventListener('click', function(event) {
+    const slide = event.target.closest('.slide');
+    if (!slide) return;
+
+    const slider = slide.closest('.card-slider');
+    openLightbox(getAllPhotos(slider.dataset.clubId), Number(slide.dataset.index));
+});
+
+function addPhoto(event, id) {
+    event.stopPropagation();
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+
+    input.onchange = function(changeEvent) {
+        const file = changeEvent.target.files[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Максимальный размер фото — 2 МБ.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(loadEvent) {
+            const userPhotos = loadUserPhotos();
+            if (!userPhotos[id]) userPhotos[id] = [];
+            userPhotos[id].push(loadEvent.target.result);
+            saveUserPhotos(userPhotos);
+            renderCards();
+        };
+        reader.readAsDataURL(file);
+    };
+
+    input.click();
+}
+
+let lightboxPhotos = [];
+let lightboxIndex = 0;
+
+function openLightbox(photos, index) {
+    if (!photos.length) return;
+    lightboxPhotos = photos;
+    lightboxIndex = index;
+    updateLightbox();
+    document.getElementById('lightbox').classList.add('active');
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+}
+
+function lightboxNav(direction) {
+    if (!lightboxPhotos.length) return;
+    lightboxIndex = (lightboxIndex + direction + lightboxPhotos.length) % lightboxPhotos.length;
+    updateLightbox();
+}
+
+function updateLightbox() {
+    document.getElementById('lightboxImg').src = lightboxPhotos[lightboxIndex];
+    document.getElementById('lightboxCounter').textContent =
+        `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+}
+
+function openBooking(id) {
+    const club = clubsData[id];
+    if (!club) return;
+
+    document.getElementById('bookingTitle').textContent = `Запись: ${club.title}`;
+    document.getElementById('bookingClubId').value = id;
+    document.getElementById('bookingClubInfo').innerHTML =
+        `<p><strong>Руководитель:</strong> ${esc(club.manager)}</p>`;
+
+    const scheduleSelect = document.getElementById('bookingSchedule');
+
+    scheduleSelect.required = (club.schedule || []).length > 0;
+    if ((club.schedule || []).length) {
+        scheduleSelect.innerHTML = `
+            <option value="">Выберите день и время</option>
+            ${(club.schedule || []).map(item => `<option value="${esc(item)}">${esc(item)}</option>`).join('')}
+        `;
+    } else {
+        scheduleSelect.innerHTML =
+            '<option value="">По согласованию с руководителем</option>';
+    }
+
+    document.getElementById('bookingStatus').textContent = '';
+    document.getElementById('bookingModal').classList.add('active');
+    setTimeout(() => document.getElementById('childName').focus(), 0);
+}
+
+function closeBooking() {
+    document.getElementById('bookingModal').classList.remove('active');
+}
+
+function closeBookingOnBackdrop(event) {
+    if (event.target.id === 'bookingModal') closeBooking();
+}
+
+document.getElementById('bookingForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const status = document.getElementById('bookingStatus');
+    const btn = this.querySelector('.booking-submit');
+    const data = Object.fromEntries(new FormData(this).entries());
+    const club = clubsData[data.clubId] || {};
+    data.clubTitle = club.title || '';
+    data.manager = club.manager || '';
+    data.consent = !!this.elements.consent.checked;
+    const contacts = ' Позвоните по телефону +7(48242) 5-80-36.';
+
+    if (!/^[0-9+()\-\s]{6,25}$/.test((data.phone || '').trim())) { status.textContent = 'Проверьте номер телефона.'; return; }
+    btn.disabled = true;
+    status.textContent = 'Отправляем заявку…';
+    const text = 'Кружок: ' + data.clubTitle + '\n'
+        + (data.manager ? 'Руководитель: ' + data.manager + '\n' : '')
+        + 'Время: ' + (data.schedule || 'по согласованию') + '\n\n'
+        + 'Ребёнок: ' + data.childName + ', ' + data.childAge + ' лет\n'
+        + 'Родитель: ' + data.parentName + '\n'
+        + 'Телефон: ' + data.phone;
+    const res = await DK.sendMail('Запись в кружок «' + data.clubTitle + '»: ' + data.childName,
+        { name: data.parentName, phone: data.phone, message: text });
+    if (res.ok) {
+        status.textContent = 'Заявка отправлена. Сотрудник Дома культуры свяжется с вами по указанному телефону.';
+        this.reset();
+    } else {
+        status.textContent = (res.error ? res.error + '.' : 'Не удалось отправить заявку.') + contacts;
+    }
+    btn.disabled = false;
+});
+
+function openNav() {
+    document.getElementById('mySidebar').style.width = '250px';
+    document.getElementById('myOverlay').style.display = 'block';
+}
+
+function closeNav() {
+    document.getElementById('mySidebar').style.width = '0';
+    document.getElementById('myOverlay').style.display = 'none';
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeLightbox();
+        closeBooking();
+    }
+
+    if (document.getElementById('lightbox').classList.contains('active')) {
+        if (event.key === 'ArrowLeft') lightboxNav(-1);
+        if (event.key === 'ArrowRight') lightboxNav(1);
+    }
+});
+
+function getNews() { return (DK.load('adminNews', null) || DK.defaultNews).slice().sort((a, b) => b.date.localeCompare(a.date)); }
+function renderNews() {
+    document.getElementById('newsList').innerHTML = getNews().map(n => `
+        <div class="news-item">
+            <div class="news-date">${esc(DK.fmtDate(n.date))}</div>
+            <div class="news-title">${esc(n.title)}</div>
+            <p>${esc(n.text)}</p>
+        </div>`).join('') || '<p class="empty-note">Новостей пока нет.</p>';
+}
+renderCards();
+renderNews();
+
+// ============================================================
+// ПОИСК ПО НОВОСТЯМ И КРУЖКАМ
+// ============================================================
+const searchInput = document.getElementById('siteSearch');
+const clearBtn = document.getElementById('clearSearchBtn');
+const dropdown = document.getElementById('searchDropdown');
+
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        clearBtn.style.display = query ? 'block' : 'none';
+        
+        if (!query) {
+            dropdown.classList.remove('active');
+            return;
+        }
+        
+        const results = [];
+        
+        // Поиск по кружкам
+        for (const id in clubsData) {
+            const c = clubsData[id];
+            if (c.title.toLowerCase().includes(query) || c.manager.toLowerCase().includes(query)) {
+                results.push({ type: 'club', title: c.title, desc: 'Руководитель: ' + c.manager, target: id });
+            }
+        }
+        
+        // Поиск по новостям (из localStorage или дефолтных)
+        const news = getNews();
+        
+        news.forEach((n, i) => {
+            if (n.title.toLowerCase().includes(query) || n.text.toLowerCase().includes(query)) {
+                results.push({ type: 'news', title: n.title, desc: n.text.substring(0, 60), target: i });
+            }
+        });
+        
+        if (results.length === 0) {
+            dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
+        } else {
+            dropdown.innerHTML = results.slice(0, 15).map(r => `
+                <div class="search-item" onclick="scrollToResult('${r.type}', '${r.target}')">
+                    <div class="search-item-title">${r.type === 'club' ? '🎨 ' : '📰 '}${esc(r.title)}</div>
+                    <div class="search-item-desc">${esc(r.desc)}</div>
+                </div>
+            `).join('');
+        }
+        dropdown.classList.add('active');
+    });
+    
+    clearBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        dropdown.classList.remove('active');
+    });
+    
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-bar')) dropdown.classList.remove('active');
+    });
+}
+
+function scrollToResult(type, target) {
+    dropdown.classList.remove('active');
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    
+    if (type === 'club') {
+        const card = document.querySelector(`.card-slider[data-club-id="${target}"]`)?.closest('.card');
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.boxShadow = '0 0 0 3px #3e0000';
+            setTimeout(() => card.style.boxShadow = '', 2000);
+        }
+    } else {
+        const items = document.querySelectorAll('.news-item');
+        const idx = parseInt(target);
+        if (items[idx]) {
+            items[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            items[idx].style.background = '#fff3cd';
+            setTimeout(() => items[idx].style.background = '', 2000);
+        }
+    }
+}
+</script>
+</body>
+</html>
