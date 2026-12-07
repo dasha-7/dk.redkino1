@@ -7,8 +7,7 @@ const DK = {
     '3': { title: 'Вкусный марафон', date: '12 сентября 2026, 11:00', iso: '2026-09-12T11:00', desc: 'Гастрономический фестиваль.', price: 0, photos: ['1d.webp', '4.webp'] },
     '4': { title: 'День поселка 2026', date: '12 сентября 2026, 10:00', iso: '2026-09-12T10:00', desc: 'Парад, конкурсы, фейерверк.', price: 0, photos: ['4d.jpg', 'i (13).webp', '7.webp'] }
 },
-  // ВНИМАНИЕ: расписание ПРИМЕРНОЕ, руководители не указаны — замените на реальные данные
-  // (здесь или в панели администратора: вкладка «Кружки»).
+
   defaultClubs: {
   "1": {
     "title": "Студия «Радуга»",
@@ -150,9 +149,6 @@ document.addEventListener('keydown', e => {
   if (typeof closeModal === 'function') closeModal();
 });
 
-// ===== Отправка обращений и заявок на почту без своего сервера (сервис Web3Forms) =====
-// 1) На https://web3forms.com введите barinovasofia96@gmail.com — ключ придёт в письме.
-// 2) Вставьте ключ ниже вместо ВСТАВЬТЕ_КЛЮЧ. Ключ публичный, прятать его не нужно.
 DK.mail = { accessKey: '9682cdac-a63d-4cd9-83ac-05b1e9899244', endpoint: 'https://api.web3forms.com/submit' };
 DK.sendMail = async function (subject, fields) {
   if (!DK.mail.accessKey || DK.mail.accessKey.indexOf('ВСТАВЬТЕ') === 0) return { ok: false, error: 'Отправка почты ещё не настроена' };
