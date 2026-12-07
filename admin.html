@@ -212,9 +212,7 @@
 // ============================================================
 // АВТОРИЗАЦИЯ
 // ============================================================
-// Хэш пароля (SHA-256). Сменить: в консоли браузера выполнить
-//   crypto.subtle.digest('SHA-256', new TextEncoder().encode('НОВЫЙ_ПАРОЛЬ')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
-// и вставить результат ниже. Внимание: проверка на стороне браузера — защита от случайного входа, а не от взлома.
+
 const ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 async function sha256(s) {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -273,7 +271,7 @@ function copyForSite() {
     const out = '  defaultEvents: ' + JSON.stringify(getData('adminEvents', DK.defaultEvents), null, 2) + ',\n'
               + '  defaultClubs: ' + JSON.stringify(getData('adminClubs', DK.defaultClubs), null, 2) + ',\n'
               + '  defaultNews: ' + JSON.stringify(getData('adminNews', DK.defaultNews), null, 2) + ',\n';
-    if (/data:image/.test(out) && !confirm('В данных есть фото, встроенные в код: файл common.js станет очень большим. Лучше указать фото именами файлов. Всё равно скопировать?')) return;
+    if (/data:image/.test(out) && !confirm('В данных есть фото, встроенные в код: файл common.js. Всё равно скопировать?')) return;
     const ta = document.createElement('textarea'); ta.value = out; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
@@ -285,7 +283,7 @@ function setData(key, data) {
         return true;
     } catch(e) {
         alert(e && e.name === 'QuotaExceededError' || /quota|квот/i.test(String(e && e.message))
-            ? 'Не хватает места в браузере (лимит около 5 МБ). Удалите часть фото или укажите имена файлов из папки сайта в поле «или имена файлов».'
+            ? 'Не хватает места в браузере. Удалите часть фото или укажите имена файлов из папки сайта в поле «или имена файлов».'
             : 'Ошибка сохранения: ' + e.message);
         return false;
     }
