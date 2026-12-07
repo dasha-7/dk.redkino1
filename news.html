@@ -528,79 +528,89 @@ const clearBtn = document.getElementById('clearSearchBtn');
 const dropdown = document.getElementById('searchDropdown');
 
 if (searchInput) {
-    searchInput.addEventListener('input', function() {
-        const query = this.value.toLowerCase().trim();
-        clearBtn.style.display = query ? 'block' : 'none';
-        
+    // Функция обновления выпадающего списка
+    function updateDropdown(query) {
         if (!query) {
             dropdown.classList.remove('active');
+            dropdown.innerHTML = '';
             return;
         }
-        
+
         const results = [];
-        
-        // Поиск по кружкам
-        for (const id in clubsData) {
-            const c = clubsData[id];
-            if (c.title.toLowerCase().includes(query) || c.manager.toLowerCase().includes(query)) {
-                results.push({ type: 'club', title: c.title, desc: 'Руководитель: ' + c.manager, target: id });
+        for (const id in eventsData) {
+            const ev = eventsData[id];
+            const titleLower = ev.title.toLowerCase();
+            const descLower = ev.desc.toLowerCase();
+            
+            if (titleLower.includes(query) || descLower.includes(query)) {
+                results.push({ id, title: ev.title, desc: ev.desc });
             }
         }
-        
-        // Поиск по новостям (из localStorage или дефолтных)
-        const news = getNews();
-        
-        news.forEach((n, i) => {
-            if (n.title.toLowerCase().includes(query) || n.text.toLowerCase().includes(query)) {
-                results.push({ type: 'news', title: n.title, desc: n.text.substring(0, 60), target: i });
-            }
-        });
-        
+
         if (results.length === 0) {
             dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
         } else {
-            dropdown.innerHTML = results.slice(0, 15).map(r => `
-                <div class="search-item" onclick="scrollToResult('${r.type}', '${r.target}')">
-                    <div class="search-item-title">${r.type === 'club' ? '🎨 ' : '📰 '}${esc(r.title)}</div>
-                    <div class="search-item-desc">${esc(r.desc)}</div>
+            dropdown.innerHTML = results.map(item => `
+                <div class="search-item" data-target-id="${item.id}">
+                    <div class="search-item-title">${esc(item.title)}</div>
+                    <div class="search-item-desc">${esc(item.desc.substring(0, 60))}${item.desc.length > 60 ? '...' : ''}</div>
                 </div>
             `).join('');
         }
         dropdown.classList.add('active');
-    });
-    
-    clearBtn.addEventListener('click', function() {
-        searchInput.value = '';
-        clearBtn.style.display = 'none';
-        dropdown.classList.remove('active');
-    });
-    
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('.search-bar')) dropdown.classList.remove('active');
-    });
-}
-
-function scrollToResult(type, target) {
-    dropdown.classList.remove('active');
-    searchInput.value = '';
-    clearBtn.style.display = 'none';
-    
-    if (type === 'club') {
-        const card = document.querySelector(`.card-slider[data-club-id="${target}"]`)?.closest('.card');
-        if (card) {
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            card.style.boxShadow = '0 0 0 3px #3e0000';
-            setTimeout(() => card.style.boxShadow = '', 2000);
-        }
-    } else {
-        const items = document.querySelectorAll('.news-item');
-        const idx = parseInt(target);
-        if (items[idx]) {
-            items[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-            items[idx].style.background = '#fff3cd';
-            setTimeout(() => items[idx].style.background = '', 2000);
-        }
     }
+
+    // Слушатель ввода
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        if (clearBtn) clearBtn.style.display = query ? 'block' : 'none';
+        updateDropdown(query);
+    });
+
+    // Обработка клика по элементу списка
+    dropdown.addEventListener('click', function(e) {
+        const item = e.target.closest('.search-item');
+        if (!item) return;
+
+        const targetId = item.getAttribute('data-target-id');
+        const targetCard = document.querySelector(`.card[data-id="${targetId}"]`);
+        
+        if (targetCard) {
+            // Убираем подсветку со всех карточек
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('highlighted'));
+            
+            // Подсвечиваем нужную и скроллим к ней
+            targetCard.classList.add('highlighted');
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Убираем подсветку через 2 секунды
+            setTimeout(() => targetCard.classList.remove('highlighted'), 2000);
+        }
+
+        // Очищаем поиск и закрываем список
+        searchInput.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+        dropdown.classList.remove('active');
+        dropdown.innerHTML = '';
+    });
+
+    // Очистка поиска
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            if (clearBtn) clearBtn.style.display = 'none';
+            dropdown.classList.remove('active');
+            dropdown.innerHTML = '';
+            searchInput.focus();
+        });
+    }
+
+    // Закрытие списка при клике вне его
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-bar')) {
+            dropdown.classList.remove('active');
+        }
+    });
 }
 </script>
 </body>
