@@ -7,43 +7,6 @@
     <title>Новости и кружки — ДК Химик</title>
 
     <style>
-        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
-        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background-color: #f9f9f9; outline: none; font-size: clamp(14px, 1.1vw, 16px); transition: all 0.3s; }
-        .search-bar input:focus { border-color: #3e0000; box-shadow: 0 0 8px rgba(62,0,0,0.2); background: #fff; }
-        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
-        .clear-search { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; cursor: pointer; font-size: 24px; display: none; line-height: 1; font-weight: bold; z-index: 2; }
-        .clear-search:hover { color: #3e0000; }
-        
-        /* Стили для выпадающего списка результатов */
-        .search-dropdown {
-            position: absolute;
-            top: calc(100% + 5px);
-            left: 0;
-            right: 0;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-            z-index: 200;
-            display: none;
-            overflow: hidden;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-        .search-dropdown.active { display: block; }
-        .search-item {
-            padding: 12px 20px;
-            border-bottom: 1px solid #f0f0f0;
-            cursor: pointer;
-            transition: background 0.2s;
-            display: flex;
-            flex-direction: column;
-        } /*gjbcr*/
-        .search-item:last-child { border-bottom: none; }
-        .search-item:hover { background-color: #f9f9f9; }
-        .search-item-title { font-weight: bold; color: #3e0000; font-size: 15px; margin-bottom: 4px; }
-        .search-item-desc { font-size: 13px; color: #666; line-height: 1.4; }
-        .search-empty { padding: 20px; text-align: center; color: #999; font-size: 14px; }
-
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
         body { min-height: 100vh; display: flex; flex-direction: column; background: #f4f4f4; color: #333; }
         .container { width: 100%; max-width: 1600px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
@@ -194,21 +157,28 @@
 
     <header class="header-main">
         <div class="logo" onclick="window.location.href='index.html'">
-            <img src="dk.webp" alt="Герб" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px; font-weight:bold; color:#3e0000;\'>ДК ХИМИК</span>'">
+            <img src="dk.webp" alt="Герб"
+                 onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px;font-weight:bold;color:#3e0000;\'>ДК ХИМИК</span>'">
         </div>
-        <div class="search-bar">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="siteSearch" placeholder="Поиск мероприятий..." autocomplete="off">
-            <span class="clear-search" id="clearSearchBtn" title="Очистить поиск">×</span>
-            <!-- Контейнер для выпадающего списка -->
-            <div class="search-dropdown" id="searchDropdown"></div>
-        </div>
+
+       <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="siteSearch" placeholder="Поиск новостей и кружков..." autocomplete="off">
+    <span class="clear-search" id="clearSearchBtn">×</span>
+    <div class="search-dropdown" id="searchDropdown"></div>
+</div>
         <div class="socials-menu">
-            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener" class="social-icon">
-                <img src="vk.png" alt="VK">
+            <a href="https://vk.ru/dkhimik_ru" target="_blank" rel="noopener"
+               class="social-icon vk-bg" aria-label="ВКонтакте">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.07,2H8.93C3.33,2,2,3.33,2,8.93v6.14C2,20.67,3.33,22,8.93,22h6.14c5.6,0,6.93-1.33,6.93-6.93V8.93C22,3.33,20.67,2,15.07,2z"/>
+                </svg>
             </a>
-            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1" target="_blank" rel="noopener" class="social-icon">
-                <img src="max.png" alt="Max">
+            <a href="https://vk.ru/away.php?to=https%3A%2F%2Fmax.ru%2Fid6911027537_gos&utf=1"
+               target="_blank" rel="noopener" class="social-icon ok-bg" aria-label="MAX">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,15.5c-2.33,0-4.31-1.46-5.11-3.5h10.22C16.31,14.04,14.33,15.5,12,15.5z"/>
+                </svg>
             </a>
             <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
         </div>
@@ -565,89 +535,79 @@ const clearBtn = document.getElementById('clearSearchBtn');
 const dropdown = document.getElementById('searchDropdown');
 
 if (searchInput) {
-    // Функция обновления выпадающего списка
-    function updateDropdown(query) {
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        clearBtn.style.display = query ? 'block' : 'none';
+        
         if (!query) {
             dropdown.classList.remove('active');
-            dropdown.innerHTML = '';
             return;
         }
-
+        
         const results = [];
-        for (const id in eventsData) {
-            const ev = eventsData[id];
-            const titleLower = ev.title.toLowerCase();
-            const descLower = ev.desc.toLowerCase();
-            
-            if (titleLower.includes(query) || descLower.includes(query)) {
-                results.push({ id, title: ev.title, desc: ev.desc });
+        
+        // Поиск по кружкам
+        for (const id in clubsData) {
+            const c = clubsData[id];
+            if (c.title.toLowerCase().includes(query) || c.manager.toLowerCase().includes(query)) {
+                results.push({ type: 'club', title: c.title, desc: 'Руководитель: ' + c.manager, target: id });
             }
         }
-
+        
+        // Поиск по новостям (из localStorage или дефолтных)
+        const news = getNews();
+        
+        news.forEach((n, i) => {
+            if (n.title.toLowerCase().includes(query) || n.text.toLowerCase().includes(query)) {
+                results.push({ type: 'news', title: n.title, desc: n.text.substring(0, 60), target: i });
+            }
+        });
+        
         if (results.length === 0) {
             dropdown.innerHTML = '<div class="search-empty">Ничего не найдено</div>';
         } else {
-            dropdown.innerHTML = results.map(item => `
-                <div class="search-item" data-target-id="${item.id}">
-                    <div class="search-item-title">${esc(item.title)}</div>
-                    <div class="search-item-desc">${esc(item.desc.substring(0, 60))}${item.desc.length > 60 ? '...' : ''}</div>
+            dropdown.innerHTML = results.slice(0, 15).map(r => `
+                <div class="search-item" onclick="scrollToResult('${r.type}', '${r.target}')">
+                    <div class="search-item-title">${r.type === 'club' ? '🎨 ' : '📰 '}${esc(r.title)}</div>
+                    <div class="search-item-desc">${esc(r.desc)}</div>
                 </div>
             `).join('');
         }
         dropdown.classList.add('active');
-    }
-
-    // Слушатель ввода
-    searchInput.addEventListener('input', function() {
-        const query = this.value.toLowerCase().trim();
-        if (clearBtn) clearBtn.style.display = query ? 'block' : 'none';
-        updateDropdown(query);
     });
-
-    // Обработка клика по элементу списка
-    dropdown.addEventListener('click', function(e) {
-        const item = e.target.closest('.search-item');
-        if (!item) return;
-
-        const targetId = item.getAttribute('data-target-id');
-        const targetCard = document.querySelector(`.card[data-id="${targetId}"]`);
-        
-        if (targetCard) {
-            // Убираем подсветку со всех карточек
-            document.querySelectorAll('.card').forEach(c => c.classList.remove('highlighted'));
-            
-            // Подсвечиваем нужную и скроллим к ней
-            targetCard.classList.add('highlighted');
-            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            
-            // Убираем подсветку через 2 секунды
-            setTimeout(() => targetCard.classList.remove('highlighted'), 2000);
-        }
-
-        // Очищаем поиск и закрываем список
+    
+    clearBtn.addEventListener('click', function() {
         searchInput.value = '';
-        if (clearBtn) clearBtn.style.display = 'none';
+        clearBtn.style.display = 'none';
         dropdown.classList.remove('active');
-        dropdown.innerHTML = '';
     });
-
-    // Очистка поиска
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function() {
-            searchInput.value = '';
-            if (clearBtn) clearBtn.style.display = 'none';
-            dropdown.classList.remove('active');
-            dropdown.innerHTML = '';
-            searchInput.focus();
-        });
-    }
-
-    // Закрытие списка при клике вне его
+    
     document.addEventListener('click', function(e) {
-        if (!e.target.closest('.search-bar')) {
-            dropdown.classList.remove('active');
-        }
+        if (!e.target.closest('.search-bar')) dropdown.classList.remove('active');
     });
+}
+
+function scrollToResult(type, target) {
+    dropdown.classList.remove('active');
+    searchInput.value = '';
+    clearBtn.style.display = 'none';
+    
+    if (type === 'club') {
+        const card = document.querySelector(`.card-slider[data-club-id="${target}"]`)?.closest('.card');
+        if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.boxShadow = '0 0 0 3px #3e0000';
+            setTimeout(() => card.style.boxShadow = '', 2000);
+        }
+    } else {
+        const items = document.querySelectorAll('.news-item');
+        const idx = parseInt(target);
+        if (items[idx]) {
+            items[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            items[idx].style.background = '#fff3cd';
+            setTimeout(() => items[idx].style.background = '', 2000);
+        }
+    }
 }
 </script>
 </body>
