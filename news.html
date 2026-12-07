@@ -7,6 +7,43 @@
     <title>Новости и кружки — ДК Химик</title>
 
     <style>
+        .search-bar { flex: 1 1 400px; min-width: 250px; max-width: 800px; margin: 0 clamp(10px, 2vw, 30px); position: relative; }
+        .search-bar input { width: 100%; padding: 12px 45px; border-radius: 25px; border: 1px solid #ccc; background-color: #f9f9f9; outline: none; font-size: clamp(14px, 1.1vw, 16px); transition: all 0.3s; }
+        .search-bar input:focus { border-color: #3e0000; box-shadow: 0 0 8px rgba(62,0,0,0.2); background: #fff; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #3e0000; pointer-events: none; font-size: 18px; }
+        .clear-search { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; cursor: pointer; font-size: 24px; display: none; line-height: 1; font-weight: bold; z-index: 2; }
+        .clear-search:hover { color: #3e0000; }
+        
+        /* Стили для выпадающего списка результатов */
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .search-dropdown.active { display: block; }
+        .search-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+        } /*gjbcr*/
+        .search-item:last-child { border-bottom: none; }
+        .search-item:hover { background-color: #f9f9f9; }
+        .search-item-title { font-weight: bold; color: #3e0000; font-size: 15px; margin-bottom: 4px; }
+        .search-item-desc { font-size: 13px; color: #666; line-height: 1.4; }
+        .search-empty { padding: 20px; text-align: center; color: #999; font-size: 14px; }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
         body { min-height: 100vh; display: flex; flex-direction: column; background: #f4f4f4; color: #333; }
         .container { width: 100%; max-width: 1600px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
