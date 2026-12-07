@@ -97,17 +97,6 @@
             </div>
         </div>
         
-        <div class="hint">
-            💡 <b>Важно:</b> Данные сохраняются только в этом браузере (localStorage): посетители сайта их не увидят. Чтобы изменения увидели все, нажмите «Код для common.js», вставьте его в файл common.js на GitHub (блоки defaultEvents, defaultClubs, defaultNews) и укажите фото именами файлов из папки сайта. Для переноса между устройствами используйте кнопки «Экспорт» и «Импорт».
-            <div style="margin-top: 10px;">
-                <button class="btn btn-secondary" onclick="copyForSite()">📋 Код для common.js</button>
-                <button class="btn btn-secondary" onclick="exportData()">📥 Экспорт данных</button>
-                <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 Импорт данных</button>
-                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-                <button class="btn btn-danger" onclick="resetAll()" style="margin-left: 5px;">🗑 Сбросить всё</button>
-            </div>
-        </div>
-        
         <div class="tabs">
             <div class="tab active" onclick="switchTab('events', this)">📅 Мероприятия</div>
             <div class="tab" onclick="switchTab('clubs', this)">🎨 Кружки</div>
