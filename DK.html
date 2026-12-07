@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДК Химик - Редкино</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+            scroll-behavior: smooth;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .top-nav {
+            background-color: #3e0000; 
+            color: white;
+            display: flex;
+            justify-content: center; 
+            padding: 15px 0;
+            gap: 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            text-transform: lowercase;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .top-nav a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .header-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 30px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo img {
+            height: 50px; 
+            width: auto;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            margin: 0 20px;
+            position: relative;
+            min-width: 200px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 40px 10px 40px; 
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .search-bar input:focus {
+            border-color: #3e0000;
+            box-shadow: 0 0 5px rgba(62,0,0,0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            cursor: pointer;
+            pointer-events: none;
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            cursor: pointer;
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .clear-search:hover {
+            color: #333;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .search-result-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .search-result-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-title {
+            font-weight: bold;
+            color: #3e0000;
+            margin-bottom: 3px;
+        }
+
+        .search-result-desc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .no-results {
+            padding: 15px;
+            text-align: center;
+            color: #999;
+        }
+
+        .socials-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .social-icon {
+            width: 35px;
+            height: 35px;
+            background-color: #0077FF;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .ok-icon { background-color: #3500f4; } 
+
+        .menu-btn {
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            user-select: none;
+        }
+        .menu-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        section {
+            padding: 60px 30px;
+            min-height: 400px; 
+        }
+
+        .hero {
+            position: relative;
+            height: 450px;
+            /* Placeholder gradient if image fails */
+            background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('2.png') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-overlay {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 90%;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .hero-title {
+            font-family: 'Times New Roman', serif;
+            font-size: 36px;
+            color: #3e0000;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .hero-info {
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .afisha-section {
+            text-align: center;
+        }
+
+        .section-title {
+            font-family: 'Times New Roman', serif;
+            font-size: 32px;
+            color: #3e0000;
+            margin-bottom: 30px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap; 
+        }
+
+        .card {
+            width: 250px;
+            height: 350px;
+            background-color: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .card-img-wrapper {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .card:hover img {
+            transform: scale(1.05);
+        }
+
+        .c1 { background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%); }
+        .c2 { background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%); }
+        .c3 { background: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%); }
+        .c4 { background: linear-gradient(to right, #43e97b 0%, #38f9d7 100%); }
+
+        .card-text {
+            padding: 15px;
+            background: rgba(255,255,255,0.95);
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-block {
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .contact-item {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        footer {
+            background-color: #3e0000;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.6); 
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; 
+            padding: 0;
+            border-radius: 10px;
+            width: 90%; 
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideDown 0.4s;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideDown {
+            from {top: -100px; opacity: 0;}
+            to {top: 0; opacity: 1;}
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            background-color: #f9f9f9;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .modal-body {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-date {
+            color: #3e0000;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 1.1em;
+        }
+
+        .btn-buy {
+            display: inline-block;
+            background-color: #3e0000;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-buy:hover {
+            background-color: #5a0000;
+        }
+
+        .ticket-form {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #eee;
+        }
+
+        .ticket-form h3 {
+            color: #3e0000;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .price-info {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3e0000;
+        }
+
+        .btn-submit {
+            background-color: #3e0000;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #5a0000;
+        }
+
+        .btn-cancel {
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e0e0e0;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .success-message h3 {
+            color: #2d8642;
+            margin-bottom: 15px;
+        }
+
+        .ticket-preview {
+            background-color: #fff;
+            border: 2px dashed #3e0000;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 3000;
+            top: 0;
+            left: 0;
+            background-color: #3e0000;
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+        }
+
+        .sidebar a {
+            padding: 10px 10px 10px 30px;
+            text-decoration: none;
+            font-size: 22px;
+            color: #f1f1f1;
+            display: block;
+            transition: 0.3s;
+            text-transform: capitalize;
+        }
+
+        .sidebar a:hover {
+            color: #ffcc00;
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .closebtn {
+            position: absolute;
+            top: 0;
+            right: 25px;
+            font-size: 36px;
+            margin-left: 50px;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2500;
+        }
+
+        .highlight {
+            animation: highlightFade 2s ease;
+        }
+
+        @keyframes highlightFade {
+            0%, 50% {
+                box-shadow: 0 0 20px rgba(62, 0, 0, 0.8);
+            }
+            100% {
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            .header-main {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-bar {
+                margin: 10px 0;
+            }
+            .socials-menu {
+                justify-content: center;
+            }
+            .hero-title {
+                font-size: 24px;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <nav class="top-nav">
+        <a onclick="scrollToSection('events')">мероприятия</a>
+        <a onclick="scrollToSection('other')">иное</a>
+        <a onclick="scrollToSection('appeals')">обращения граждан</a>
+        <a onclick="scrollToSection('contacts')">контакты</a>
+    </nav>
+
+    <header class="header-main">
+        <div class="logo">
+            <!-- Fallback text if image missing -->
+            <img src="dk.webp" alt="Герб" onerror="this.style.display='none'; this.parentNode.innerHTML='<span style=\'font-size:24px; font-weight:bold; color:#3e0000;\'>ДК ХИМИК</span>'">
+        </div>
+
+        <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Поиск по сайту..." autocomplete="off">
+            <span class="clear-search" id="clearSearch">×</span>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="socials-menu">
+            <div class="social-icon" title="VKontakte">VK</div>
+            <div class="social-icon ok-icon" title="Odnoklassniki">OK</div>
+            <div class="menu-btn" onclick="openNav()">МЕНЮ ☰</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-overlay">
+            <h1 class="hero-title">ДОМ КУЛЬТУРЫ ХИМИК</h1>
+            <div class="hero-info">
+                <p>МУНИЦИПАЛЬНОЕ БЮДЖЕТНОЕ УЧРЕЖДЕНИЕ «РЕДКИНСКИЙ ДОМ<br>
+                КУЛЬТУРЫ «ХИМИК»<br>
+                КОНАКОВСКОГО МУНИЦИПАЛЬНОГО ОКРУГА</p>
+                <br>
+                <p>ТЕЛЕФОН: +7(48242) 5-80-36</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="events" class="afisha-section">
+        <h2 class="section-title">Афиши</h2>
+        
+        <div class="cards-container">
+            <div class="card c1" data-id="1">
+                <div class="card-img-wrapper">
+                    <img src="6d.jpg" alt="День России" onerror="this.src='https://placehold.co/600x400/ff9a9e/white?text=День+России'">
+                </div>
+                <div class="card-text">День России</div>
+            </div>
+
+            <div class="card c2" data-id="2">
+                <div class="card-img-wrapper">
+                    <img src="5.png" alt="Цирк" onerror="this.src='https://placehold.co/600x400/a1c4fd/white?text=Цирк'">
+                </div>
+                <div class="card-text">Цирк "Звезды манежа"</div>
+            </div>
+
+            <div class="card c3" data-id="3">
+                <div class="card-img-wrapper">
+                    <img src="2d.webp" alt="Вкусный марафон" onerror="this.src='https://placehold.co/600x400/cfd9df/333?text=Вкусный+марафон'">
+                </div>
+                <div class="card-text">Вкусный марафон</div>
+            </div>
+
+            <div class="card c4" data-id="4">
+                <div class="card-img-wrapper">
+                    <img src="4.png" alt="день поселка" onerror="this.src='https://placehold.co/600x400/43e97b/white?text=День+поселка'">
+                </div>
+                <div class="card-text">День поселка 2026</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="other">
+        <h2 class="section-title">Иное/ Новости</h2>
+        <div class="content-block">
+            <p><strong>Набор в кружки и студии:</strong></p>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li data-keywords="вокальная студия радуга пение">Вокальная студия «Радуга» (пн, ср 18:00)</li>
+                <li data-keywords="хореографический ансамбль эдельвейс танцы">Хореографический ансамбль «Эдельвейс» (вт, чт 19:00)</li>
+                <li data-keywords="театральная студия актерское мастерство">Театральная студия (пт 17:00)</li>
+                <li data-keywords="кружок валяния рукоделие">Кружок валяния (вт 18:00)</li>
+                <li data-keywords="кружок роботехники программирование">Кружок роботехники (ср 16:00)</li>
+                <li data-keywords="художественная студия рисование">Художественная студия (сб 11:00)</li>
+            </ul>
+            <p>Для записи обращайтесь в методический кабинет или по телефону.</p>
+        </div>
+    </section>
+
+    <section id="appeals">
+        <h2 class="section-title">Обращения граждан</h2>
+        <div class="content-block">
+            <p>Уважаемые посетители! Вы можете направить свои предложения, замечания или жалобы через электронную форму или лично.</p>
+            <br>
+            <p><strong>График приема граждан директором:</strong></p>
+            <p>Вторник: 14:00 - 16:00</p>
+            <p>Четверг: 10:00 - 12:00</p>
+            <br>
+            <button class="btn-buy" onclick="alert('Форма обращения будет доступна скоро!')">Написать обращение</button>
+        </div>
+    </section>
+
+    <section id="contacts">
+        <h2 class="section-title">Контакты</h2>
+        <div class="content-block">
+            <div class="contact-item"> <strong>Адрес:</strong> Тверская обл., Конаковский р-н, п. Редкино, ул. Ленина, д. 10</div>
+            <div class="contact-item"> <strong>Телефон:</strong> +7(48242) 5-80-36</div>
+            <div class="contact-item"> <strong>Email:</strong> dkhimik@redkino.ru</div>
+            <div class="contact-item"> <strong>Режим работы:</strong> Пн-Пт: 09:00 - 21:00, Сб-Вс: 10:00 - 20:00</div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 МБУ «Редкинский Дом культуры «Химик». Поддержка сайта.
+    </footer>
+
+</div>
+
+<div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+    <a href="#" onclick="closeNav(); scrollToSection('events')">Афиша</a>
+    <a href="#" onclick="closeNav(); scrollToSection('other')">Кружки и студии</a>
+    <a href="#" onclick="closeNav(); scrollToSection('appeals')">Документы</a>
+    <a href="#" onclick="closeNav(); scrollToSection('contacts')">Сотрудники</a>
+    <a href="#">Фотогалерея</a>
+</div>
+
+<div id="myOverlay" class="overlay" onclick="closeNav()"></div>
+
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-header">
+            <h2 id="modalTitle">Заголовок мероприятия</h2>
+        </div>
+        <div class="modal-body">
+            <span class="modal-date" id="modalDate">Дата проведения</span>
+            <p id="modalDesc">Описание мероприятия...</p>
+            
+            <div class="price-info">
+                <span>Стоимость билета: </span>
+                <span class="price" id="ticketPrice">0 ₽</span>
+            </div>
+            
+            <button class="btn-buy" id="btnBuyTrigger" onclick="showTicketForm()">Купить билет</button>
+
+            <div id="ticketFormContainer" style="display: none;">
+                <div class="ticket-form">
+                    <h3>Оформление заказа</h3>
+                    <form id="purchaseForm" onsubmit="processPurchase(event)">
+                        <div class="form-group">
+                            <label for="buyerName">ФИО *</label>
+                            <input type="text" id="buyerName" required placeholder="Иванов Иван Иванович">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="buyerEmail">Email *</label>
+                            <input type="email" id="buyerEmail" required placeholder="example@mail.ru">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="buyerPhone">Телефон *</label>
+                            <input type="tel" id="buyerPhone" required placeholder="+7 (___) ___-__-__">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ticketCount">Количество билетов</label>
+                                <select id="ticketCount" onchange="updateTotalPrice()">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ticketCategory">Категория</label>
+                                <select id="ticketCategory" onchange="updateTotalPrice()">
+                                    <option value="standard">Стандарт</option>
+                                    <option value="vip">VIP (+50%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="price-info">
+                            <span>Итого к оплате: </span>
+                            <span class="price" id="totalPrice">0 ₽</span>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Подтвердить заказ</button>
+                        <button type="button" class="btn-cancel" onclick="hideTicketForm()">Отмена</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="successMessage" style="display: none;" class="success-message">
+                <h3>✓ Заказ успешно оформлен!</h3>
+                <p>Билеты отправлены на ваш email.</p>
+                
+                <div class="ticket-preview">
+                    <h4 id="successEventTitle">Название события</h4>
+                    <p id="successEventDate">Дата</p>
+                    <p>Количество билетов: <span id="successTicketCount">1</span></p>
+                    <p>Сумма: <span id="successTotalPrice">0 ₽</span></p>
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">QR-код будет доступен в письме</p>
+                </div>
+                
+                <button class="btn-buy" onclick="closeModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data for events
+    const eventsData = {
+        '1': {
+            title: 'День России',
+            date: '12 июня 2026, 12:00',
+            desc: 'Праздничный концерт, посвященный Дню России. В программе выступление творческих коллективов ДК «Химик», фольклорный ансамбль и праздничная ярмарка.',
+            price: 0
+        },
+        '2': {
+            title: 'Цирк «Звезды манежа»',
+            date: '25 июня 2026, 18:00',
+            desc: 'Грандиозное цирковое шоу! Акробаты, дрессированные животные, клоуны и иллюзионисты. Шоу подходит для всей семьи. Длительность: 2 часа.',
+            price: 800
+        },
+        '3': {
+            title: 'Вкусный марафон',
+            date: '12 сентября 2026, 11:00',
+            desc: 'Гастрономический фестиваль местных производителей. Дегустация сыров, меда, выпечки. Мастер-классы от шеф-поваров района.',
+            price: 0
+        },
+        '4': {
+            title: 'День поселка 2026',
+            date: '12 сентября 2026, 10:00',
+            desc: 'Главное событие осени! Парад, конкурсы, дискотека под открытым небом и грандиозный фейерверк в завершение вечера.',
+            price: 0
+        }
+    };
+
+    let currentPrice = 0;
+
+    // Navigation Functions
+    function openNav() {
+        document.getElementById("mySidebar").style.width = "250px";
+        document.getElementById("myOverlay").style.display = "block";
+    }
+
+    function closeNav() {
+        document.getElementById("mySidebar").style.width = "0";
+        document.getElementById("myOverlay").style.display = "none";
+    }
+
+    function scrollToSection(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            const offset = 80; // Height of sticky nav
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = element.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+        }
+    }
+
+    // Modal Functions
+    function openModalById(id) {
+        const data = eventsData[id];
+        if (data) {
+            openModal(data.title, data.date, data.desc, data.price);
+        }
+    }
+
+    function openModal(title, date, description, price = 0) {
+        const modal = document.getElementById("eventModal");
+        document.getElementById("modalTitle").innerText = title;
+        document.getElementById("modalDate").innerText = date;
+        document.getElementById("modalDesc").innerText = description;
+
+        currentPrice = price;
+        document.getElementById("ticketPrice").innerText = price === 0 ? 'Бесплатно' : price + ' ₽';
+
+        hideTicketForm();
+        document.getElementById('successMessage').style.display = 'none';
+        document.getElementById('btnBuyTrigger').style.display = 'inline-block';
+
+        updateTotalPrice();
+        modal.style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("eventModal").style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById("eventModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+    
+    function showTicketForm() {
+        document.getElementById('ticketFormContainer').style.display = 'block';
+        document.getElementById('btnBuyTrigger').style.display = 'none';
+        setTimeout(() => {
+            document.getElementById('ticketFormContainer').scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+    }
+
+    function hideTicketForm() {
+        document.getElementById('ticketFormContainer').style.display = 'none';
+        document.getElementById('btnBuyTrigger').style.display = 'inline-block';
+        document.getElementById('purchaseForm').reset();
+        updateTotalPrice();
+    }
+
+    function updateTotalPrice() {
+        const count = parseInt(document.getElementById('ticketCount').value);
+        const category = document.getElementById('ticketCategory').value;
+        
+        let price = currentPrice;
+        if (category === 'vip') {
+            price = price * 1.5;
+        }
+        
+        const total = price * count;
+        document.getElementById('totalPrice').innerText = total + ' ₽';
+    }
+
+    function processPurchase(event) {
+        event.preventDefault();
+
+        const name = document.getElementById('buyerName').value;
+        const email = document.getElementById('buyerEmail').value;
+        const phone = document.getElementById('buyerPhone').value;
+        const count = document.getElementById('ticketCount').value;
+        const totalPrice = document.getElementById('totalPrice').innerText;
+
+        document.getElementById('ticketFormContainer').style.display = 'none';
+        
+        const successMessage = document.getElementById('successMessage');
+        document.getElementById('successEventTitle').innerText = document.getElementById('modalTitle').innerText;
+        document.getElementById('successEventDate').innerText = document.getElementById('modalDate').innerText;
+        document.getElementById('successTicketCount').innerText = count;
+        document.getElementById('successTotalPrice').innerText = totalPrice;
+        
+        successMessage.style.display = 'block';
+
+        console.log('Заказ оформлен:', {
+            name: name,
+            email: email,
+            phone: phone,
+            event: document.getElementById('modalTitle').innerText,
+            count: count,
+            total: totalPrice
+        });
+    }
+
+    // Search Functionality
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    const clearSearchBtn = document.getElementById('clearSearch');
+
+    const searchData = [
+        {
+            title: 'День России',
+            desc: '12 июня 2026, 12:00 - Праздничный концерт',
+            keywords: 'день россии праздник концерт 12 июня',
+            action: 'modal',
+            id: '1'
+        },
+        {
+            title: 'Цирк «Звезды манежа»',
+            desc: '25 июня 2026, 18:00 - Цирковое шоу',
+            keywords: 'цирк звезды манежа акробаты клоуны 25 июня',
+            action: 'modal',
+            id: '2'
+        },
+        {
+            title: 'Вкусный марафон',
+            desc: '12 сентября 2026, 11:00 - Гастрономический фестиваль',
+            keywords: 'вкусный марафон гастрономический фестиваль еда 12 сентября',
+            action: 'modal',
+            id: '3'
+        },
+        {
+            title: 'День поселка 2026',
+            desc: '12 сентября 2026, 10:00 - Главное событие лета',
+            keywords: 'день поселка 2026 парад фейерверк 12 сентября',
+            action: 'modal',
+            id: '4'
+        },
+        {
+            title: 'Вокальная студия «Радуга»',
+            desc: 'пн, ср 18:00 - Вокал',
+            keywords: 'вокальная студия радуга пение вокал',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Хореографический ансамбль «Эдельвейс»',
+            desc: 'вт, чт 19:00 - Танцы',
+            keywords: 'хореографический ансамбль эдельвейс танцы хореография',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Театральная студия',
+            desc: 'пт 17:00 - Театр',
+            keywords: 'театральная студия театр актер',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Кружок валяния',
+            desc: 'вт 18:00 - Рукоделие',
+            keywords: 'кружок валяния рукоделие шерсть',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Кружок роботехники',
+            desc: 'ср 16:00 - Роботы',
+            keywords: 'кружок роботехники роботы техника программирование',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Художественная студия',
+            desc: 'сб 11:00 - Рисование',
+            keywords: 'художественная студия рисование живопись искусство',
+            targetId: 'other',
+            action: 'scroll'
+        },
+        {
+            title: 'Контакты',
+            desc: 'Адрес, телефон, email, режим работы',
+            keywords: 'контакты адрес телефон email почта режим работы',
+            targetId: 'contacts',
+            action: 'scroll'
+        },
+        {
+            title: 'Обращения граждан',
+            desc: 'График приема директором',
+            keywords: 'обращения граждан прием директор жалобы предложения',
+            targetId: 'appeals',
+            action: 'scroll'
+        }
+    ];
+
+    function performSearch() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        clearSearchBtn.style.display = query ? 'block' : 'none';
+        
+        if (!query) {
+            searchResults.style.display = 'none';
+            return;
+        }
+
+        const results = searchData.filter(item => 
+            item.title.toLowerCase().includes(query) ||
+            item.desc.toLowerCase().includes(query) ||
+            item.keywords.toLowerCase().includes(query)
+        );
+
+        if (results.length > 0) {
+            searchResults.innerHTML = results.map((item, index) => `
+                <div class="search-result-item" onclick="selectSearchResult(${index}, '${query}')">
+                    <div class="search-result-title">${highlightText(item.title, query)}</div>
+                    <div class="search-result-desc">${highlightText(item.desc, query)}</div>
+                </div>
+            `).join('');
+            searchResults.style.display = 'block';
+        } else {
+            searchResults.innerHTML = '<div class="no-results">Ничего не найдено</div>';
+            searchResults.style.display = 'block';
+        }
+    }
+
+    function highlightText(text, query) {
+        const regex = new RegExp(`(${query})`, 'gi');
+        return text.replace(regex, '<strong style="color: #3e0000;">$1</strong>');
+    }
+
+    function selectSearchResult(index, query) {
+        // Re-filter to get the correct item based on current query
+        const results = searchData.filter(item => 
+            item.title.toLowerCase().includes(query) ||
+            item.desc.toLowerCase().includes(query) ||
+            item.keywords.toLowerCase().includes(query)
+        );
+        
+        const selectedItem = results[index];
+
+        searchResults.style.display = 'none';
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+
+        if (selectedItem.action === 'scroll') {
+            scrollToSection(selectedItem.targetId);
+            const targetElement = document.getElementById(selectedItem.targetId);
+            if (targetElement) {
+                targetElement.classList.add('highlight');
+                setTimeout(() => {
+                    targetElement.classList.remove('highlight');
+                }, 2000);
+            }
+        } else if (selectedItem.action === 'modal') {
+            openModalById(selectedItem.id);
+        }
+    }
+
+    function clearSearch() {
+        searchInput.value = '';
+        searchResults.style.display = 'none';
+        clearSearchBtn.style.display = 'none';
+        searchInput.focus();
+    }
+
+    // Event Listeners
+    searchInput.addEventListener('input', performSearch);
+    
+    clearSearchBtn.addEventListener('click', clearSearch);
+
+    searchInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            const query = searchInput.value.trim().toLowerCase();
+            if (query) {
+                const results = searchData.filter(item => 
+                    item.title.toLowerCase().includes(query) ||
+                    item.desc.toLowerCase().includes(query) ||
+                    item.keywords.toLowerCase().includes(query)
+                );
+                if (results.length > 0) {
+                    selectSearchResult(0, query);
+                }
+            }
+        }
+    });
+
+    // Close search results when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.search-bar')) {
+            searchResults.style.display = 'none';
+        }
+    });
+
+    // Initialize Card Clicks
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            openModalById(id);
+        });
+    });
+
+</script>
+
+</body>
+</html>
