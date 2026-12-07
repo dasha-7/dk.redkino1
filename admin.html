@@ -98,8 +98,9 @@
         </div>
         
         <div class="hint">
-            💡 <b>Важно:</b> Данные сохраняются в браузере (localStorage). Для переноса между устройствами используйте кнопки «Экспорт» и «Импорт».
+            💡 <b>Важно:</b> Данные сохраняются только в этом браузере (localStorage): посетители сайта их не увидят. Чтобы изменения увидели все, нажмите «Код для common.js», вставьте его в файл common.js на GitHub (блоки defaultEvents, defaultClubs, defaultNews) и укажите фото именами файлов из папки сайта. Для переноса между устройствами используйте кнопки «Экспорт» и «Импорт».
             <div style="margin-top: 10px;">
+                <button class="btn btn-secondary" onclick="copyForSite()">📋 Код для common.js</button>
                 <button class="btn btn-secondary" onclick="exportData()">📥 Экспорт данных</button>
                 <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 Импорт данных</button>
                 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
@@ -141,6 +142,7 @@
                     <div class="form-group">
                         <label>Фото (можно несколько)</label>
                         <input type="file" id="eventPhotos" accept="image/*" multiple onchange="handlePhotos(event, 'event')">
+                        <input type="text" id="eventPhotoNames" placeholder="или имена файлов из папки сайта через запятую: 4d.jpg, 5d.jpg" style="margin-top:8px;">
                     </div>
                 </div>
                 <div class="photos-list" id="eventPhotosList"></div>
@@ -175,6 +177,7 @@
                 <div class="form-group">
                     <label>Фото (можно несколько)</label>
                     <input type="file" id="clubPhotos" accept="image/*" multiple onchange="handlePhotos(event, 'club')">
+                        <input type="text" id="clubPhotoNames" placeholder="или имена файлов из папки сайта через запятую: 4d.jpg, 5d.jpg" style="margin-top:8px;">
                 </div>
                 <div class="photos-list" id="clubPhotosList"></div>
                 <div style="margin-top: 15px;">
@@ -277,12 +280,24 @@ function getData(key, defaultData) {
     const saved = localStorage.getItem(key);
     return saved ? JSON.parse(saved) : defaultData;
 }
+function copyForSite() {
+    const out = '  defaultEvents: ' + JSON.stringify(getData('adminEvents', DK.defaultEvents), null, 2) + ',\n'
+              + '  defaultClubs: ' + JSON.stringify(getData('adminClubs', DK.defaultClubs), null, 2) + ',\n'
+              + '  defaultNews: ' + JSON.stringify(getData('adminNews', DK.defaultNews), null, 2) + ',\n';
+    if (/data:image/.test(out) && !confirm('В данных есть фото, встроенные в код: файл common.js станет очень большим. Лучше указать фото именами файлов. Всё равно скопировать?')) return;
+    const ta = document.createElement('textarea'); ta.value = out; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (!ok) { prompt('Скопируйте код (Ctrl+C):', out); } else { alert('Код скопирован. Вставьте его в common.js вместо блоков defaultEvents, defaultClubs и defaultNews.'); }
+}
 function setData(key, data) {
     try {
         localStorage.setItem(key, JSON.stringify(data));
         return true;
     } catch(e) {
-        alert('Ошибка сохранения: ' + e.message);
+        alert(e && e.name === 'QuotaExceededError' || /quota|квот/i.test(String(e && e.message))
+            ? 'Не хватает места в браузере (лимит около 5 МБ). Удалите часть фото или укажите имена файлов из папки сайта в поле «или имена файлов».'
+            : 'Ошибка сохранения: ' + e.message);
         return false;
     }
 }
@@ -323,23 +338,35 @@ function renderEvents() {
     }).join('');
 }
 
-function handlePhotos(event, type) {
+// Сжимаем фото (до 1000 px, JPEG), иначе они не помещаются в хранилище браузера (около 5 МБ)
+function compressImage(file, maxSide = 1000, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+            const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('не изображение')); };
+        img.src = url;
+    });
+}
+const photoNames = id => document.getElementById(id).value.split(',').map(s => s.trim()).filter(Boolean);
+
+async function handlePhotos(event, type) {
     const files = Array.from(event.target.files);
     const listId = type === 'event' ? 'eventPhotosList' : 'clubPhotosList';
     const listArr = type === 'event' ? tempEventPhotos : tempClubPhotos;
-    
-    files.forEach(file => {
-        if (file.size > 2 * 1024 * 1024) {
-            alert(`Файл ${file.name} слишком большой (макс. 2 МБ)`);
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            listArr.push(e.target.result);
+    for (const file of files) {
+        if (file.size > 15 * 1024 * 1024) { alert(`Файл ${file.name} слишком большой (макс. 15 МБ)`); continue; }
+        try {
+            listArr.push(await compressImage(file));
             renderPhotosList(listId, listArr, type);
-        };
-        reader.readAsDataURL(file);
-    });
+        } catch (e) { alert(`Не удалось прочитать файл ${file.name}`); }
+    }
     event.target.value = '';
 }
 
@@ -380,7 +407,7 @@ function saveEvent() {
     
     events[id] = {
         title, date: DK.fmtDateTime(date), iso: date, desc, price,
-        photos: [...tempEventPhotos]
+        photos: [...tempEventPhotos, ...photoNames('eventPhotoNames')]
     };
     
     if (setData('adminEvents', events)) {
@@ -402,7 +429,8 @@ function editEvent(id) {
     document.getElementById('eventPrice').value = ev.price;
     document.getElementById('eventFormTitle').textContent = 'Редактирование: ' + ev.title;
     
-    tempEventPhotos = [...(ev.photos || [])];
+    tempEventPhotos = (ev.photos || []).filter(p => p.startsWith('data:'));
+    document.getElementById('eventPhotoNames').value = (ev.photos || []).filter(p => !p.startsWith('data:')).join(', ');
     renderPhotosList('eventPhotosList', tempEventPhotos, 'event');
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -416,6 +444,7 @@ function cancelEventEdit() {
     document.getElementById('eventPrice').value = '0';
     document.getElementById('eventFormTitle').textContent = 'Добавить мероприятие';
     tempEventPhotos = [];
+    document.getElementById('eventPhotoNames').value = '';
     document.getElementById('eventPhotosList').innerHTML = '';
 }
 
@@ -481,7 +510,7 @@ function saveClub() {
     
     clubs[id] = {
         title, manager, schedule,
-        photos: [...tempClubPhotos]
+        photos: [...tempClubPhotos, ...photoNames('clubPhotoNames')]
     };
     
     if (setData('adminClubs', clubs)) {
@@ -502,7 +531,8 @@ function editClub(id) {
     document.getElementById('clubSchedule').value = (c.schedule || []).join(', ');
     document.getElementById('clubFormTitle').textContent = 'Редактирование: ' + c.title;
     
-    tempClubPhotos = [...(c.photos || [])];
+    tempClubPhotos = (c.photos || []).filter(p => p.startsWith('data:'));
+    document.getElementById('clubPhotoNames').value = (c.photos || []).filter(p => !p.startsWith('data:')).join(', ');
     renderPhotosList('clubPhotosList', tempClubPhotos, 'club');
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -515,6 +545,7 @@ function cancelClubEdit() {
     document.getElementById('clubSchedule').value = '';
     document.getElementById('clubFormTitle').textContent = 'Добавить кружок';
     tempClubPhotos = [];
+    document.getElementById('clubPhotoNames').value = '';
     document.getElementById('clubPhotosList').innerHTML = '';
 }
 
